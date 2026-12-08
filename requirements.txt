@@ -5,7 +5,7 @@
 
 # Core Deep Learning & NLP
 torch
-transformers>=4.45,<5     # IndicTrans2 uses custom model code
+transformers==4.49.0      # newer releases break IndicTrans2's custom model code (use_cache)
 sentence-transformers
 datasets
 pandas
