@@ -9,7 +9,7 @@ Novelty: a **learned quality gate** that decides, per sentence, whether retrieve
 
 | Spec | Status | Owner | Depends on | Delivers |
 |---|---|---|---|---|
-| [001 Context injection spike](active/001-context-injection-spike/spec.md) | draft | Amit | none | Decision: how IndicTrans2 receives an example |
+| [001 Context injection spike](active/001-context-injection-spike/spec.md) | in-progress | Amit | none | Decision: how IndicTrans2 receives an example |
 | [002 Data and translation memory](active/002-data-translation-memory/spec.md) | draft | Niranjan | none | Splits, TM database, FAISS index |
 | [003 Hybrid retrieval and reranking](active/003-hybrid-retrieval-rerank/spec.md) | draft | Gautam | 002 | Ranked candidates with signals |
 | [004 Evaluation harness](active/004-evaluation-harness/spec.md) | draft | Sujit | 002 | Scores, significance, challenge sets |

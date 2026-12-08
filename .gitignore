@@ -37,3 +37,5 @@ docs/review*
 third_party/*/build/
 data/tm_store/*.db
 *.safetensors
+
+spikes/*/out/

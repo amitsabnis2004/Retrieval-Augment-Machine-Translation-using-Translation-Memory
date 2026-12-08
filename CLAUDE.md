@@ -6,6 +6,7 @@ Read `AGENTS.md` only for team roles, institution details or literature. Parts o
 
 ## Where things are
 
+- Progress, open decisions and log: `report.md`. **Update it after any progress** (task done, result, decision, blocker), newest log entry first.
 - Specs, status, owners, review plan: `specs/README.md`
 - Current design: `diagrams/code/` (system design: `system-design-diagram1-v3.uml`). It wins over `AGENTS.md` and `docs/architecture_diagrams.md`.
 - Process skills: `.claude/skills/ramt-spec`, `ramt-implement`, `ramt-data`, `ramt-train`, `ramt-evaluate`. Use these, not the Django/React spec skills.

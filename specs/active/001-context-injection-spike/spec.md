@@ -2,7 +2,7 @@
 id: SPEC-001
 title: Context injection spike
 type: spike
-status: draft
+status: in-progress
 owner: Amit A Sabnis
 depends_on: []
 created: 2026-12-07
@@ -61,3 +61,4 @@ Check long examples that push the query past the length limit, numbers and names
 ## Change log
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-08 | Approved | Amit A Sabnis |
