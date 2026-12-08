@@ -25,6 +25,15 @@ data/tm_store/*.index
 
 #initial
 explore_*.ipynb
-test_*.py
+notebooks/test_*.py
 docs/papers
 docs/review*
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Build leftovers, databases, adapter weights
+*.egg-info/
+third_party/*/build/
+data/tm_store/*.db
+*.safetensors

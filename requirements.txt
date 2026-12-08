@@ -1,23 +1,40 @@
+# Python 3.11
+# Install PyTorch FIRST, from the CUDA index (plain pip gives a CPU-only build on Windows):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+#   pip install -r requirements.txt
+
 # Core Deep Learning & NLP
 torch
-transformers
+transformers>=4.45,<5     # IndicTrans2 uses custom model code
 sentence-transformers
 datasets
 pandas
+pandas==2.2.3; sys_platform == "win32"      # newer builds blocked by Smart App Control
 pyarrow
+sentencepiece
+peft
+accelerate
+./third_party/indictranstoolkit; sys_platform == "win32"   # pure-Python copy
+IndicTransToolkit; sys_platform != "win32"
+scikit-learn
 
 # Retrieval & Vector Database
 faiss-cpu
+faiss-cpu==1.9.0.post1; sys_platform == "win32"
 rank-bm25
 
 # Evaluation
 sacrebleu
+lxml==5.3.0; sys_platform == "win32"       # used by sacrebleu
 evaluate
+bert-score
+nltk                      # METEOR
 
-# Jupyter & Interactive Prototyping
+# Testing & Prototyping
+pytest
 ipykernel
 
-# API & Web Interface
+# API & Web Interface (Next.js frontend is installed separately)
 fastapi
 uvicorn
 streamlit

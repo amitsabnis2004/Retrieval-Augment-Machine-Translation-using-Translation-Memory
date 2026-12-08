@@ -1,0 +1,67 @@
+---
+id: SPEC-006
+title: Learned quality gate and adaptive top-k
+type: experiment
+status: draft
+owner: Amit A Sabnis
+depends_on: [SPEC-003, SPEC-004, SPEC-005]
+created: 2026-12-07
+---
+
+## 1. Problem
+A similar example is not always a useful one. A fixed cutoff such as 0.75 cannot tell the difference. This is the project's novelty.
+
+## 2. Goal and non-goals
+**Goal:** predict, per sentence, whether using retrieved context will improve the translation.
+**Non-goals:** retraining the translation model, a neural reranker, learning from user feedback.
+
+## 3. Background
+Related work: [comparison of example retrieval methods](https://arxiv.org/html/2404.02835), [TM-gated hybrid system](https://www.sciencedirect.com/science/article/pii/S2667305326000487). A quick search on 2026-12-07 found no learned gate for English-Kannada with IndicTrans2. **A full literature review is required (AC-1) before claiming novelty.**
+
+## 4. Approach
+1. For each `gate_train` sentence, translate with and without context.
+2. Label 1 if sentence chrF++ improves by more than margin δ, else 0.
+3. Train logistic regression and gradient boosting on the SPEC-003 signals of the top candidates.
+4. At inference, use context only if the predicted probability passes a threshold chosen on `gate_dev`.
+
+Adaptive top-k: high probability uses 1 example, middle uses up to 3, low uses none. Boundaries are tuned on `gate_dev`.
+
+Rejected: fixed rules alone (no research claim); a neural gate on raw text (too little labelled data, slower).
+
+## 5. Interfaces
+| Direction | Name | Format | Produced / consumed by |
+|---|---|---|---|
+| In | Candidates with signals | SPEC-003 | |
+| Out | `QualityGate.decide(text, matches)` | `use_context: bool, probability: float, selected: list` | 008 |
+| Out | Gate labels | JSONL: `id, features, chrf_with, chrf_without, label` | Report |
+
+## 6. Behaviour and edge cases
+No candidates means no context and no model call for the gate. A missing gate file falls back to the fixed threshold and logs a warning.
+
+## 7. Experiment design
+- **Hypothesis:** the learned gate gives higher chrF++ than every fixed policy.
+- **Policies:** never use; always use; best dense-score threshold; rules (score, numbers, names, domain); learned gate; oracle that picks the better output (upper bound).
+- **Ablation:** drop each signal group; fixed k against adaptive k.
+- **Data:** `gate_train`, `gate_dev`, then once on `test` and challenge sets.
+- **Metrics:** corpus chrF++ and BLEU, share of sentences using context, share made worse than baseline, latency.
+- **Stop early if:** the oracle beats the best fixed policy by less than 1 chrF++ point on `gate_dev`; there is then nothing worth learning.
+- **Reject if:** the learned gate does not beat the best fixed or rule policy with significance. Report that result honestly.
+- **Time box:** 3 weeks.
+
+## 8. Acceptance criteria
+| ID | Criterion | How to check |
+|---|---|---|
+| AC-1 | Literature review lists the closest work and the difference | Section 3 updated |
+| AC-2 | Label balance and oracle headroom reported before training the gate | `results.md` |
+| AC-3 | All policies and ablations scored with intervals | SPEC-004 files |
+| AC-4 | Gate adds ≤ 10 ms per sentence on CPU, excluding translation | Benchmark |
+| AC-5 | Hypothesis accepted or rejected in writing | `results.md` |
+
+## 9. Constraints, risks, open questions
+- Sentence chrF++ is a noisy label; try δ values and have raters check a sample.
+- Too few positive labels is possible; AC-2 exposes it early.
+- The class and ER diagrams need `QualityGate` and its decision added.
+
+## Change log
+| Date | Change | Approved by |
+|---|---|---|

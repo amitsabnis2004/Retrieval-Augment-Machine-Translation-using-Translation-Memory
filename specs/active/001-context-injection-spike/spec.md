@@ -1,0 +1,63 @@
+---
+id: SPEC-001
+title: Context injection spike
+type: spike
+status: draft
+owner: Amit A Sabnis
+depends_on: []
+created: 2026-12-07
+---
+
+## 1. Problem
+The design places a Kannada example in the input of `indictrans2-en-indic-dist-200M`. It is unverified that the encoder can represent it. Every later spec depends on the answer.
+
+## 2. Goal and non-goals
+**Goal:** choose how a retrieved example reaches the model.
+**Non-goals:** production code, a full training run, retrieval quality (examples are picked by hand or by simple similarity).
+
+## 3. Background
+`diagrams/code/online-translation-workflow-diagram3.uml` (compose input, script unification, tokenize). The model repository has separate source and target vocabularies: [files](https://huggingface.co/ai4bharat/indictrans2-en-indic-dist-200M/tree/main).
+
+## 4. Approach
+Test in this order and stop at the first that passes section 7:
+
+| Option | Idea | Trade-off |
+|---|---|---|
+| A | Concatenate English and Kannada example into the source (current diagrams) | Matches the design; encoder may not know Kannada |
+| B | Give the Kannada example to the decoder as a prefix before the query translation | Uses the Kannada vocabulary; needs custom training and generation |
+| C | Use only terms from the example as decoding constraints | Needs no training; narrower benefit, needs term alignment |
+
+## 5. Interfaces
+| Direction | Name | Format | Produced / consumed by |
+|---|---|---|---|
+| Out | Decision record | `specs/active/001-context-injection-spike/results.md` | Consumed by SPEC-005 |
+
+## 6. Behaviour and edge cases
+Check long examples that push the query past the length limit, numbers and names, and both native Kannada and Devanagari-mapped forms.
+
+## 7. Experiment design
+- **Hypothesis:** at least one option lets a close example change the output towards the reference.
+- **Data:** 200 pairs from the FLORES-200 dev split, each with a hand-checked similar example. Spike only, never the final test set.
+- **Step 1, tokens:** encode and decode the Kannada text as source and as target; report unknown-token and round-trip error rates.
+- **Step 2, learning:** overfit 32 examples, then a short LoRA trial.
+- **Metrics:** chrF++ with close example, with random example, and without.
+- **Reject an option if:** it cannot overfit, or the close example does not beat the random one on held-out pairs.
+- **Time box:** 7 days.
+
+## 8. Acceptance criteria
+| ID | Criterion | How to check |
+|---|---|---|
+| AC-1 | Unknown-token and round-trip error rates reported for native and Devanagari Kannada on both sides | Script output in `results.md` |
+| AC-2 | Untuned baseline chrF++ recorded on the 200 pairs | Same |
+| AC-3 | Each tried option has close, random and no-example scores | Same |
+| AC-4 | One option chosen, or all rejected with a stated next step | Decision section, approved by Amit |
+
+## 9. Constraints, risks, open questions
+- Training runs on the team lead's laptop: RTX 5060 Laptop GPU (8 GB), 16 GB RAM. The NPU is not used.
+- The model download may need accepting terms on Hugging Face.
+- The IndicTrans toolkit may be hard to install on Windows; `.venv` is Python 3.14 and may need to be 3.11.
+- If all options fail, the novelty needs a different backbone: decide before 005 starts.
+
+## Change log
+| Date | Change | Approved by |
+|---|---|---|
