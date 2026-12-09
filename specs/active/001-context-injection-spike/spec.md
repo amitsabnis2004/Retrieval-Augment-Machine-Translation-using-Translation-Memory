@@ -37,7 +37,7 @@ Check long examples that push the query past the length limit, numbers and names
 
 ## 7. Experiment design
 - **Hypothesis:** at least one option lets a close example change the output towards the reference.
-- **Data:** 200 pairs from the FLORES-200 dev split, each with a hand-checked similar example. Spike only, never the final test set.
+- **Data:** 200 held-out Samanantar pairs, disjoint from the example pool and the training rows, each with a retrieved example scoring 0.75 or higher; 50 of them marked by hand as useful or not (29 useful). The marks are not a pass bar: they split the analysis, to see whether gains concentrate on examples a person judges useful. Spike only, never the final test set. FLORES-200 stays for final evaluation.
 - **Step 1, tokens:** encode and decode the Kannada text as source and as target; report unknown-token and round-trip error rates.
 - **Step 2, learning:** overfit 32 examples, then a short LoRA trial.
 - **Metrics:** chrF++ with close example, with random example, and without.
@@ -62,3 +62,5 @@ Check long examples that push the query past the length limit, numbers and names
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-08 | Approved | Amit A Sabnis |
+| 2026-12-08 | Held-out set changed from FLORES-200 dev to Samanantar: only 7 of 997 FLORES dev sentences have an example scoring 0.7 or higher in the pool (Task 3) | Amit A Sabnis |
+| 2026-12-09 | Spot-check bar (40 of 50) dropped: 29 of 50 judged useful, and no score or overlap cutoff raises the rate. The 200 rows are kept (all far closer than random examples); the marks become a split in the AC-3 analysis | Amit A Sabnis |

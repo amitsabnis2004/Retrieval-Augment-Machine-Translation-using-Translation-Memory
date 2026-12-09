@@ -75,13 +75,16 @@
 - [x] Encode English with `sentence-transformers/LaBSE`, normalized; exact inner-product search; take the best neighbour.
 - [x] Test: `retrieve` never returns a pool row whose normalized English or Kannada equals the query's or reference's.
 - [x] Write `review.jsonl` for the FLORES-200 dev sentences, highest score first. (Only 7 of 997 score 0.7 or higher: see `results.md`, Task 3.)
-- [ ] **User step:** mark `ok: true` on 200 rows where the example is genuinely similar. Save as `out/heldout.jsonl`. If fewer than 200 qualify, record how many did.
+- [x] ~~User step: mark 200 FLORES rows~~ Replaced (spec change log 2026-12-08): FLORES dev has only 7 close examples.
+- [x] `python data.py heldout`: stream on past the pool and training rows, take 5,000 more pairs (same filters, disjoint from pool and training), retrieve from the pool, keep score ≥ 0.75, sample 200 with seed 42. Write `out/heldout.jsonl`, `out/heldout_check.csv` (50 rows, empty `ok`), `out/heldout_manifest.json`.
+- [x] Tests: `pick_heldout` keeps only score ≥ 0.75, returns 200, same result for the same seed; `assert_disjoint` raises on a shared normalized English or Kannada.
+- [ ] **User step:** mark `ok` 1 or 0 on the 50 rows of `heldout_check.csv`; `python data.py check` prints the count. Pass: 40 or more; otherwise raise the threshold and repeat.
 
 ### Task 4: Baseline (AC-2)
 
 **Files:** Create `spikes/001/baseline.py`.
 
-- [ ] Translate the held-out English with `translate`; write `out/baseline.jsonl`; record chrF++ in `results.md` under `AC-2`.
+- [x] Translate the held-out English with `translate`; write `out/baseline.jsonl`; record chrF++ in `results.md` under `AC-2`.
 
 ### Task 5: Option A, source concatenation (AC-3)
 
