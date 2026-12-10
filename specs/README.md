@@ -10,7 +10,7 @@ Novelty: a **learned quality gate** that decides, per sentence, whether retrieve
 | Spec | Status | Owner | Depends on | Delivers |
 |---|---|---|---|---|
 | [001 Context injection spike](active/001-context-injection-spike/spec.md) | in-progress | Amit | none | Decision: how IndicTrans2 receives an example |
-| [002 Data and translation memory](active/002-data-translation-memory/spec.md) | draft | Niranjan | none | Splits, TM database, FAISS index |
+| [002 Data and translation memory](active/002-data-translation-memory/spec.md) | in-progress | Niranjan | none | Splits, TM database, FAISS index |
 | [003 Hybrid retrieval and reranking](active/003-hybrid-retrieval-rerank/spec.md) | draft | Gautam | 002 | Ranked candidates with signals |
 | [004 Evaluation harness](active/004-evaluation-harness/spec.md) | draft | Sujit | 002 | Scores, significance, challenge sets |
 | [005 Context-aware LoRA](active/005-context-lora/spec.md) | draft | Amit | 001, 002, 003, 004 | Model that uses examples |
@@ -31,7 +31,7 @@ Novelty: a **learned quality gate** that decides, per sentence, whether retrieve
 
 These are this semester's two implementation reviews. `docs/review1` and `docs/review2` are last semester's planning reviews.
 
-**Review 1, working prototype:** English in, Kannada out, in the web page, with the gate visibly using or skipping examples.
+**Review 1 (about 2026-12-31), working prototype:** English in, Kannada out, in the web page, with the gate visibly using or skipping examples.
 **Review 2, final system:** fully fine-tuned model, retrained gate and measured evidence for the novelty.
 
 | Spec | Review 1 scope | Due | Review 2 scope | Due |
@@ -45,6 +45,7 @@ These are this semester's two implementation reviews. `docs/review1` and `docs/r
 | 007 | | | Whole spec | AC-1 to 4 |
 | 008 | API and web page | AC-1 to 4 | Demo latency | AC-5 |
 
+- For Review 1, Amit builds every spec (decision 2026-12-10); the listed owners keep their specs for Review 2.
 - Review 1 scores are preliminary and use `val` only. `test` is kept for Review 2.
 - Gate labels depend on the translation model, so they are regenerated after full training.
 - A spec with work in both reviews stays in `active/` until its Review 2 criteria are met.

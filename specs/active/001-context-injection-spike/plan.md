@@ -94,10 +94,10 @@
 - `build_source(src: str, ex_src: str, ex_tgt: str, ip, tok, max_len: int = 256) -> str`: tag pair, example English, ` ### `, example Kannada in native script (AC-1: Devanagari loses short e/o on the source side), ` ### `, query. Empty example returns the baseline string.
 - `train.py --option A --n 32|5000 --epochs N --out out/A`: LoRA on `q_proj, k_proj, v_proj, out_proj` (confirm names with `model.named_modules()`), batch 16, lr 2e-4, bf16 autocast.
 
-- [ ] Tests: long example is truncated and the query survives whole; empty example equals baseline; placeholder IDs from example and query are distinct.
-- [ ] Decode three training inputs and paste them into `results.md`.
-- [ ] `ramt-solver` reviews inputs and labels before training.
-- [ ] Overfit 32 rows. Pass: chrF++ on those 32 with close examples ≥ 90. Fail: option A is rejected.
+- [x] Tests: long example is truncated and the query survives whole; empty example equals baseline; placeholder IDs from example and query are distinct.
+- [x] Decode three training inputs and paste them into `results.md`.
+- [x] `ramt-solver` reviews inputs and labels before training.
+- [x] Overfit 32 rows. Pass: chrF++ on those 32 with close examples ≥ 90. Fail: option A is rejected.
 - [ ] Train on 5,000 rows. Time the first 200 steps and report the estimate.
 - [ ] Score held-out with close, random (shuffled, seed 42) and no example. Record under `AC-3` with `bootstrap_diff(close, random)`.
 

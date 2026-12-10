@@ -39,3 +39,5 @@ data/tm_store/*.db
 *.safetensors
 
 spikes/*/out/
+data/checks/
+data/*.log
