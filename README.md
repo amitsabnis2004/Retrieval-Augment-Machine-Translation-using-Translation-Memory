@@ -45,7 +45,7 @@ pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 ```
 
-Run these from the repository root. On Windows, `requirements.txt` pins older `pandas`, `faiss-cpu` and `lxml` releases and installs a pure-Python copy of IndicTransToolkit from [third_party/](third_party/indictranstoolkit/), because Smart App Control blocks the newer or locally compiled files.
+Run these from the repository root. On Windows, `requirements.txt` installs a pure-Python copy of IndicTransToolkit from [third_party/](third_party/indictranstoolkit/). Do not run `pip install --upgrade -r requirements.txt`: it replaces the CUDA build of torch with the CPU build from PyPI.
 
 The [IndicTrans2 model](https://huggingface.co/ai4bharat/indictrans2-en-indic-dist-200M) is downloaded from Hugging Face and may require accepting its terms and running `hf auth login`.
 

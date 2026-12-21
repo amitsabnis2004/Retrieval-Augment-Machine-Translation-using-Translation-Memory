@@ -38,6 +38,10 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 
 ## Log
 
+### 2026-12-21
+- Environment check (Smart App Control restrictions lifted by Amit): every package in `requirements.txt` imports, torch 2.11.0+cu128 sees the RTX 5060, `pip check` clean, 38 tests pass. Caches moved to D: via user env vars: `HF_HOME=D:\hf-cache`, `PIP_CACHE_DIR=D:\pip-cache` (3.4 GB moved from C:), `TORCH_HOME=D:\torch-cache`, `NLTK_DATA=D:\nltk_data`, npm cache `D:\npm-cache`. Downloaded NLTK wordnet/omw-1.4/punkt (METEOR needed wordnet; it was missing).
+- Windows pins removed (Amit): pandas 2.2.3 → 3.1.2, faiss-cpu 1.9.0 → 1.16.1, lxml 5.3.0 → 6.2.1; added `peft<1.0` (peft 1.0 drops transformers 4.49). torch kept at 2.11.0+cu128, setuptools < 82 for torch. `pip check` clean, CUDA works, 38 tests pass.
+
 ### 2026-12-10
 - IN22 access granted (IN22-Gen 1,024, IN22-Conv 1,503 sentences). Decisions (Amit): one corrected rerun of option A, design fixed in the SPEC-001 change log before running (quote cleaning; 5,000 new training rows all with examples ≥ 0.75, 10% given none; held-out enlarged to 600; pass rule unchanged). SPEC-002 quote rule approved (repairs 3.5% of Samanantar pairs, drops 3%). Running: quote rule + threshold sheet (SPEC-002 Task 7), then the option A rerun.
 - SPEC-001 Task 5 result: option A fails the rule as run. close 35.15, random 34.43, none 36.39 (untuned 36.74); close − random +0.72 [−0.75, +2.36], not significant. Found a data bug: Samanantar CSV-escaped quotes (59 training references) make the model emit stray quotes when given an example; removing quotes gives close − random +0.92 [−0.24, +2.34], still not significant. Decision needed: corrected rerun of A or move to option B.

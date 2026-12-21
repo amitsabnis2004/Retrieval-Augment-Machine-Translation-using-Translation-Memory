@@ -17,7 +17,8 @@ Read `AGENTS.md` only for team roles, institution details or literature. Parts o
 - No product code before the user marks the spec `approved`.
 - Commit or push only when the user asks. Branches: `main`, then `review-1`, then `review-2`.
 - Python 3.11: `.venv\Scripts\python.exe` (Windows, PowerShell).
-- Smart App Control is on: do not disable it. Keep the Windows version pins and `third_party/indictranstoolkit` in `requirements.txt`.
+- Smart App Control no longer blocks packages (2026-12-21), so the Windows version pins are gone. Still keep `transformers==4.49.0`, `peft<1.0` and `third_party/indictranstoolkit`. Never run `pip install --upgrade -r requirements.txt`: it replaces the CUDA torch with a CPU build.
+- Caches live on D: (`HF_HOME`, `PIP_CACHE_DIR`, `TORCH_HOME`, `NLTK_DATA`, npm cache). Keep downloads off C:.
 - GPU: RTX 5060 Laptop, 8 GB; 16 GB RAM. One GPU job at a time.
 - `seed=42`; `pathlib.Path`; `encoding="utf-8"` on file reads and writes; benchmark results as JSON or CSV.
 - Never commit corpora, indexes or weights. No overlap between TM, training and test data.
