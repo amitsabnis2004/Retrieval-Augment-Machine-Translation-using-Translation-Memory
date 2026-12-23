@@ -82,3 +82,18 @@ By the rule, Samanantar and MASSIVE are not used. A few marks are strict, but to
 - Samanantar adds almost nothing for these sentences, so dropping it costs little. The earlier 25 to 31% came mostly from Samanantar sentences finding each other.
 - With the real retriever, the example the model would get reaches 0.75 for 7.8% (TM 60,000, 22,000 training rows: about 1,700 rows) or 7.1% (TM 50,000, 30,000 training rows: about 2,100 rows). SPEC-005 needs 2,500.
 - By source at 0.75: Daily 60%, ILCI 6%, Wiki 5%.
+
+## Agreement between Amit and the Opus marker (2026-12-24)
+
+From here on a separate Opus agent marks the sheets. Before that, it marked 100 of the 300 pairs Amit had marked (random, seed 42), without seeing his marks, the scores or the sources. All marks: `data/checks/calibration_2026-12-24.csv` (not committed).
+
+| | Agent: wrong | Agent: fine |
+|---|---|---|
+| **Amit: wrong** | 16 | 8 |
+| **Amit: fine** | 13 | 63 |
+
+- They agree on 79 of 100 pairs (Cohen's kappa 0.46, moderate).
+- The agent is slightly stricter overall: 29 wrong against 24.
+- It found clear errors Amit had passed, such as "jalebi" translated as "jelly" and "nausea" as "drowsiness". It passed 8 pairs Amit had rejected, mostly short ones with a small addition.
+- So the marks to come are not equal to a human check, and their counts are not directly comparable with the first two sheets.
+- On the 19 pairs from ILCI, Wiki and Daily, the sources still in use, Amit rejected none and the agent 3. With such a small sample this is only a hint, but AC-5 may turn out harder to pass with this marker.

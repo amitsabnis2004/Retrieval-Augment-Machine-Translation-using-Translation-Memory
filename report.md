@@ -52,6 +52,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
+- The Opus marker was tested on 100 pairs Amit had already marked: they agree on 79 (kappa 0.46), and the agent is slightly stricter (29 wrong against 24). Sheets it marks are reported as model-marked.
 - Amit approved the new Review 1 sizes (TM 60,000, train 22,000) and 0.65 as the score of a close training example. The light build was started.
 - Amit asked that further check sheets be marked by a separate Opus agent. They will be reported as model-marked.
 - SPEC-002 Task 7: Amit marked the second sheet and **all three groups fail** (Samanantar 13 of 40 and 9 of 40 wrong, MASSIVE 6 of 20). Both sources are dropped by the approved rule. That leaves 97,464 human-translated pairs, too few for the 90,000-pair TM, and only about 8% of sentences get an example at 0.75 or higher. Samanantar would have added almost nothing for these sentences (9.8% to 10.4%). New sizes need Amit's approval.
