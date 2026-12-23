@@ -27,7 +27,7 @@ SCALES = {
         "samanantar": 0,
     },
     "review1": {
-        "sizes": {"tm": 90_000, "train": 10_000, "gate_train": 5_000, "gate_dev": 1_000, "val": 2_000, "test": 2_000},
+        "sizes": {"tm": 60_000, "train": 22_000, "gate_train": 5_000, "gate_dev": 1_000, "val": 2_000, "test": 2_000},
         "align": ALIGN, "align_strict": 0.80, "root": None, "bpcc_parts": BPCC_PARTS, "samanantar": 210_000,
     },
     "review2": {

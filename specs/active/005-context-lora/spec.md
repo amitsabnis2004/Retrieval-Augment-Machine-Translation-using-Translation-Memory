@@ -57,4 +57,5 @@ IndicTransToolkit replaces long numbers, dates, emails and links with placeholde
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-24 | Approved | Amit A Sabnis |
+| 2026-12-24 | An example counts as close in training from 0.65 instead of 0.75, and Review 1 trains on 22,000 pairs instead of 10,000: with human-translated sources only, too few sentences reach 0.75. SPEC-001 tested examples from 0.75 only, so examples between 0.65 and 0.75 are untested | Amit A Sabnis |
 | 2026-12-24 | Placeholder rules added to section 6: numbers, dates and links were being lost (results.md, Task 1) | Amit A Sabnis |

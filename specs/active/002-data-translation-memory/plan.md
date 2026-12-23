@@ -19,7 +19,7 @@
 - `id` = `str(uuid.uuid5(uuid.NAMESPACE_URL, f"ramt:{normalize(source_text)}"))`, so rebuilds give the same IDs.
 - Filters: Kannada letters (U+0C80 to U+0CFF) ≥ 90% of the Kannada side's letters; no Kannada letter on the English side; character ratio Kannada / English in [0.5, 3.0].
 - Alignment thresholds start at 0.75 (TM and training splits) and 0.80 (`val`, `test`); Task 7 fixes them.
-- Sizes (`review1` / `review2`): TM 90,000 / 500,000; train 10,000 / 100,000; gate_train 5,000; gate_dev 1,000; val 2,000; test 2,000.
+- Sizes (`review1` / `review2`): TM 60,000 / 500,000; train 22,000 / 100,000; gate_train 5,000; gate_dev 1,000; val 2,000; test 2,000.
 - `domain` = `general` for every row.
 - Do not commit; the user decides when.
 
@@ -129,7 +129,7 @@ Manifest: `scale`, `seed`, `created_at`, sources with licence and URL, counts af
 - [x] Generate the threshold sheet from the cleaned pool of a `review1` build without splits (`build(..., stop_after="align")`).
 - [x] **User step:** mark `aligned` 1 or 0 (1 = the Kannada translates the English, even loosely). Keep 0.75 if at most 5 of the 100 above-0.75 pairs are 0; otherwise raise to 0.80 and recheck with a new sheet. Record the counts and the threshold in `results.md` and the spec change log. (2026-12-24: failed, 19 of 100; replaced by the step below.)
 - [x] **User step:** mark `data/checks/recheck.csv` (100 pairs). Set the Samanantar and MASSIVE cutoffs in `src/data/scales.py` by the rule in spec section 4. (2026-12-24: all groups failed; both sources dropped.)
-- [ ] New `review1` sizes approved. Do not build before this: the 90,000-pair TM does not fit.
+- [x] New `review1` sizes approved (2026-12-24): TM 60,000, train 22,000.
 
 ### Task 8: Real build and results
 

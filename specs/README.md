@@ -37,10 +37,10 @@ These are this semester's two implementation reviews. `docs/review1` and `docs/r
 | Spec | Review 1 scope | Due | Review 2 scope | Due |
 |---|---|---|---|---|
 | 001 | Whole spike | AC-1 to 4 | | |
-| 002 | TM of 90,000 pairs | AC-1 to 6 | Scale to 500,000 | AC-1 to 4, 6 again |
+| 002 | TM of 60,000 pairs | AC-1 to 6 | Scale to 500,000 | AC-1 to 4, 6 again |
 | 003 | Retrieval and reranking | AC-1, 2 | Tuning and latency | AC-3, 4 |
 | 004 | Scoring and comparison | AC-1 to 4 | Challenge sets, human ratings | AC-5, 6 |
-| 005 | Small run on 10,000 pairs | AC-1, 4 | Full training and comparison | AC-2, 3 |
+| 005 | Small run on 22,000 pairs | AC-1, 4 | Full training and comparison | AC-2, 3 |
 | 006 | First gate from the small model | AC-1, 2, 4 | Retrained gate, all policies and ablations | AC-3, 5 |
 | 007 | | | Whole spec | AC-1 to 4 |
 | 008 | API and web page | AC-1 to 4 | Demo latency | AC-5 |

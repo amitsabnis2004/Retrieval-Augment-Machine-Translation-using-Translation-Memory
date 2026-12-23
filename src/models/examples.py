@@ -23,8 +23,8 @@ SEED = 42
 SPLITS = ("train", "gate_train", "gate_dev", "val")  # never `test` (SPEC-005, Global Constraints)
 TOP_K = 5
 SAVE_EVERY = 500
-CLOSE = 0.75
-SHARES = (0.5, 0.75, 0.85)
+CLOSE = 0.65  # a training example must score at least this (SPEC-005 change log)
+SHARES = (0.5, 0.65, 0.75, 0.85)
 DRAWS = 20  # random examples tried on one row before it is passed over
 
 

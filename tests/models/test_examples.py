@@ -72,8 +72,8 @@ def test_no_row_twice_and_no_placeholder_row():
 
 
 def test_the_threshold_is_inclusive_and_only_the_first_match_counts():
-    rows = [row(i, 0.75) for i in range(8)]
-    rows.append(row(8, matches=[match(8, 0.7), match(9, 0.99)]))
+    rows = [row(i, 0.65) for i in range(8)]
+    rows.append(row(8, matches=[match(8, 0.6499), match(9, 0.99)]))
     rows += [row(i, 0.5) for i in range(9, 20)]
     by = kinds(examples.training_rows(rows, builder()))
     assert [r["id"] for r in by["retrieved"]] == [f"r{i:04d}" for i in range(8)]

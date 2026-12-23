@@ -8,7 +8,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 |---|---|
 | Environment | Done. Python 3.11 venv, CUDA on RTX 5060, IndicTrans2 and LaBSE downloaded to `D:\hf-cache` |
 | SPEC-001 Context injection spike | **Done** and archived: examples go into the source text (option A); without an example the untuned model translates |
-| SPEC-002 Data and TM | In progress: Tasks 1 to 7 done. Samanantar and MASSIVE dropped after two hand checks; new sizes need approval before the build |
+| SPEC-002 Data and TM | In progress: Tasks 1 to 7 done. Samanantar and MASSIVE dropped after two hand checks; Task 8 (real build) running |
 | SPEC-008 | In progress: API and web page done with stand-in parts; the real model and retriever plug in later (Task 4) |
 | SPEC-004 | In progress: AC-2 to AC-4 met; real BERTScore run left |
 | SPEC-003 | In progress: retriever built; check on the real translation memory left |
@@ -28,7 +28,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-002 Task 7: `data/checks/threshold.csv` marked (2026-12-24): 0.75 fails
 - [x] SPEC-002: cutoff per source and a 90,000-pair TM approved (2026-12-24)
 - [x] SPEC-002: `data/checks/recheck.csv` marked (2026-12-24): Samanantar and MASSIVE fail
-- [ ] SPEC-002 and SPEC-005: new Review 1 sizes, and which score counts as a close example
+- [x] SPEC-002 and SPEC-005: TM 60,000, train 22,000, a close example scores 0.65 or higher (2026-12-24)
 - [x] SPEC-001 AC-4: option A approved (2026-12-24)
 - [x] Fallback when the gate says no: the untuned model (2026-12-24)
 - [x] SPEC-005 and SPEC-006: approved (2026-12-24)
@@ -52,6 +52,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
+- Amit approved the new Review 1 sizes (TM 60,000, train 22,000) and 0.65 as the score of a close training example. The light build was started.
 - Amit asked that further check sheets be marked by a separate Opus agent. They will be reported as model-marked.
 - SPEC-002 Task 7: Amit marked the second sheet and **all three groups fail** (Samanantar 13 of 40 and 9 of 40 wrong, MASSIVE 6 of 20). Both sources are dropped by the approved rule. That leaves 97,464 human-translated pairs, too few for the 90,000-pair TM, and only about 8% of sentences get an example at 0.75 or higher. Samanantar would have added almost nothing for these sentences (9.8% to 10.4%). New sizes need Amit's approval.
 - SPEC-002: Amit approved a cutoff per source and a 90,000-pair TM for Review 1. Built and tested; the build refuses to run until the Samanantar and MASSIVE cutoffs are decided from `data/checks/recheck.csv`.
