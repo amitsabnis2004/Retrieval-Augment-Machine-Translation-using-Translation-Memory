@@ -47,7 +47,7 @@ Keeping only high-scoring Samanantar pairs, with a larger TM (1,500 sentences, a
 
 SPEC-005 needs at least 2,500 of its 10,000 training sentences (25%) to have a close example, so the human sources alone are too few.
 
-### Follow-up sheet, not marked yet
+### Follow-up sheet
 
 `python -m src.data.check_sheets --scale review1 --recheck` wrote `data/checks/recheck.csv`: 100 new pairs, namely 40 Samanantar at 0.85 to 0.90, 40 Samanantar at 0.90 or higher, 20 MASSIVE at 0.75 or higher.
 
@@ -57,3 +57,28 @@ SPEC-005 needs at least 2,500 of its 10,000 training sentences (25%) to have a c
 - MASSIVE is used from 0.75 if it passes, otherwise dropped.
 - The Review 1 TM grows from 50,000 to 90,000 pairs, so that more sentences find a close example.
 - AC-5 stays as it is: the finished TM and test set still get their own hand check.
+
+### Result of the follow-up sheet (marked by Amit, 2026-12-24)
+
+| Group | Marked | Wrong | Limit | Result |
+|---|---|---|---|---|
+| Samanantar 0.85 to 0.90 | 40 | 13 | 2 | Fails |
+| Samanantar from 0.90 | 40 | 9 | 2 | Fails |
+| MASSIVE from 0.75 | 20 | 6 | 1 | Fails |
+
+By the rule, Samanantar and MASSIVE are not used. A few marks are strict, but too few to change any group. ILCI, Wiki and Daily remain: 97,464 usable pairs (61,150, 29,924 and 6,390).
+
+### How many sentences find a close example now
+
+3,000 training sentences from the three human sources, seed 42, exact nearest neighbour in a 60,000-pair TM:
+
+| Example scores at least | Human TM | Human TM plus the 20,421 Samanantar pairs from 0.90 |
+|---|---|---|
+| 0.60 | 44.9% | 46.6% |
+| 0.65 | 26.8% | 27.9% |
+| 0.70 | 15.9% | 16.8% |
+| 0.75 | 9.8% | 10.4% |
+
+- Samanantar adds almost nothing for these sentences, so dropping it costs little. The earlier 25 to 31% came mostly from Samanantar sentences finding each other.
+- With the real retriever, the example the model would get reaches 0.75 for 7.8% (TM 60,000, 22,000 training rows: about 1,700 rows) or 7.1% (TM 50,000, 30,000 training rows: about 2,100 rows). SPEC-005 needs 2,500.
+- By source at 0.75: Daily 60%, ILCI 6%, Wiki 5%.

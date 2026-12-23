@@ -44,7 +44,7 @@ SPEC-001 findings that shape this spec:
 | `samanantar` | 0.85 if both its groups in the second hand check pass; 0.90 if only the group from 0.90 passes; otherwise not used |
 | `bpcc_massive` | 0.75 if its group passes; otherwise not used |
 
-The second hand check is `data/checks/recheck.csv`: Samanantar 0.85 to 0.90 (40 pairs), Samanantar from 0.90 (40), MASSIVE from 0.75 (20). A group passes if at most 5% is wrong: at most 2 of 40, or 1 of 20. This was fixed before marking. The build refuses to run while a cutoff is undecided.
+The second hand check is `data/checks/recheck.csv`: Samanantar 0.85 to 0.90 (40 pairs), Samanantar from 0.90 (40), MASSIVE from 0.75 (20). A group passes if at most 5% is wrong: at most 2 of 40, or 1 of 20. This was fixed before marking. **Result (2026-12-24): all three groups failed, so Samanantar and MASSIVE are not used.** The build refuses to run while a cutoff is undecided.
 
 **Splits:** one random split (seed 42) of the cleaned pool, stratified by `corpus_source`, so every split holds the same mix of sources. `val` and `test` are the **in-domain** sets; FLORES-200 and IN22 are the out-of-domain sets in SPEC-004.
 
@@ -112,3 +112,5 @@ Not an experiment. Threshold choice is covered by AC-5.
 | 2026-12-10 | Quote rule added (Samanantar CSV-escaped quotes found in SPEC-001: they made the model emit stray quotes); Review 2 encoding estimate corrected | Amit A Sabnis |
 | 2026-12-24 | Unicode rule added: text is stored in NFC. Two-character vowel signs look the same but lower chrF++ (found while checking SPEC-004) | Amit A Sabnis |
 | 2026-12-24 | The 0.75 threshold failed the hand check (19 of 100 wrong). Cutoffs per source with a second hand check and pass limits fixed beforehand; Review 1 TM 50,000 to 90,000 pairs, so more sentences find a close example; Samanantar rows read stay at 210,000 | Amit A Sabnis |
+| 2026-12-24 | Second hand check: 13 of 40, 9 of 40 and 6 of 20 wrong, so Samanantar and MASSIVE are not used (rule above). The 90,000-pair TM no longer fits; new sizes are waiting for approval | Rule approved by Amit A Sabnis |
+| 2026-12-24 | The sheets still to come, including AC-5, are marked by a separate Opus agent instead of by hand, and reported as model-marked. The AC-5 limits do not change | Amit A Sabnis |

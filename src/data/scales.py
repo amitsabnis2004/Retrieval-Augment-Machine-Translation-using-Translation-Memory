@@ -13,9 +13,9 @@ SOURCES = {
 }
 
 UNDECIDED = "undecided"
-# Lowest LaBSE score per corpus_source; None drops the source. Samanantar and MASSIVE wait for the
-# marks on data/checks/recheck.csv (SPEC-002 section 4).
-ALIGN = {"default": 0.75, "samanantar": UNDECIDED, "bpcc_massive": UNDECIDED}
+# Lowest LaBSE score per corpus_source; None drops the source. Samanantar and MASSIVE
+# failed the second hand check (SPEC-002 results.md, Task 7). The build refuses UNDECIDED.
+ALIGN = {"default": 0.75, "samanantar": None, "bpcc_massive": None}
 
 # align / align_strict: cut per source for all rows / extra cut for val and test rows.
 # samanantar: rows read from the start of the stream, 0 for none.

@@ -128,7 +128,8 @@ Manifest: `scale`, `seed`, `created_at`, sources with licence and URL, counts af
 
 - [x] Generate the threshold sheet from the cleaned pool of a `review1` build without splits (`build(..., stop_after="align")`).
 - [x] **User step:** mark `aligned` 1 or 0 (1 = the Kannada translates the English, even loosely). Keep 0.75 if at most 5 of the 100 above-0.75 pairs are 0; otherwise raise to 0.80 and recheck with a new sheet. Record the counts and the threshold in `results.md` and the spec change log. (2026-12-24: failed, 19 of 100; replaced by the step below.)
-- [ ] **User step:** mark `data/checks/recheck.csv` (100 pairs). Set the Samanantar and MASSIVE cutoffs in `src/data/scales.py` by the rule in spec section 4.
+- [x] **User step:** mark `data/checks/recheck.csv` (100 pairs). Set the Samanantar and MASSIVE cutoffs in `src/data/scales.py` by the rule in spec section 4. (2026-12-24: all groups failed; both sources dropped.)
+- [ ] New `review1` sizes approved. Do not build before this: the 90,000-pair TM does not fit.
 
 ### Task 8: Real build and results
 
