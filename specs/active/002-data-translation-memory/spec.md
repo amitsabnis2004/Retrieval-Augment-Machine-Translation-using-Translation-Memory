@@ -69,6 +69,7 @@ All splits and the TM are disjoint. If a source runs out, the manifest records t
 - **Empty:** drop a pair if either side is empty after stripping.
 - **Wrong script:** drop if under 90% of the Kannada side's letters are Kannada (U+0C80 to U+0CFF), or if the English side contains any Kannada letter.
 - **Length mismatch:** drop if the character length ratio Kannada / English is outside 0.5 to 3.0.
+- **Unicode:** store both sides in NFC, so a composed Kannada vowel sign is one character, not two. IDs do not change. On the 330,235 scored `review1` pairs: 25,544 (7.7%) corrected, most in `bpcc_ilci` (17.2%); 23 then fail a filter. The manifest counts them as `nfc_changed`.
 - **Quotes:** collapse runs of two or more `"` into one (CSV-escaping left in Samanantar, e.g. `"""`); if a side then has an odd number of `"`, remove a leading or else trailing one. Drop the pair (`quote_mismatch`) if only one side contains `"`. On 5,000 Samanantar pairs: 176 repaired, 149 (3%) dropped.
 - **Duplicates:** normalize as in `spikes/001/data.py` (`normalize`: NFC, lowercase, punctuation to spaces, collapsed whitespace). Keep one copy per normalized English text.
 - **Leakage:** exact match after normalization of either side, against FLORES-200 (dev and devtest), IN22-Gen and IN22-Conv, and between any two splits or a split and the TM. Near matches (e.g. "BJP has won 104 seats." and "The BJP has won 104 seats.") are allowed: they are the fuzzy matches a TM is for.
@@ -101,3 +102,4 @@ Not an experiment. Threshold choice is covered by AC-5.
 | 2026-12-10 | Review revisions: Review 1 and Review 2 scales; BPCC-H (Wiki, Daily, ILCI, MASSIVE) added with Samanantar; LaBSE alignment filter; numeric filters; field types; leakage rule defined as exact normalized match; in-domain `val`/`test` with FLORES-200 and IN22 out-of-domain (SPEC-004); `domain` = `general` for Review 1; Amit builds it for Review 1 | Amit A Sabnis |
 | 2026-12-10 | Approved | Amit A Sabnis |
 | 2026-12-10 | Quote rule added (Samanantar CSV-escaped quotes found in SPEC-001: they made the model emit stray quotes); Review 2 encoding estimate corrected | Amit A Sabnis |
+| 2026-12-24 | Unicode rule added: text is stored in NFC. Two-character vowel signs look the same but lower chrF++ (found while checking SPEC-004) | Amit A Sabnis |

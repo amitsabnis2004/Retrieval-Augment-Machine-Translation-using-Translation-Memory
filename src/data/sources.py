@@ -101,8 +101,9 @@ def ensure_flores(raw: Path = FLORES_RAW) -> Path:
     if not tar_path.exists():
         urllib.request.urlretrieve(FLORES_URL, tar_path)
     with tarfile.open(tar_path) as tar:
+        members = {i.name.removeprefix("./"): i for i in tar.getmembers()}  # archive names start with "./"
         for m in FLORES_FILES:
-            member = tar.getmember(m)
+            member = members[m]
             member.name = m  # fixed name: nothing from the archive chooses the path
             tar.extract(member, raw)
     return raw / "flores200_dataset"

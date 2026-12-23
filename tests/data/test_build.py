@@ -136,3 +136,13 @@ def test_stop_after_align_writes_scored_pool(tmp_path):
     assert any(normalize(r["source_text"]) in banned for r in rows)  # leak removal has not run
     assert sorted(p.name for p in (tmp_path / "processed").iterdir()) == ["pool_scored.jsonl"]
     assert not (tmp_path / "tm_store").exists() and not (tmp_path / "manifests").exists()
+
+
+def test_outputs_are_nfc(tmp_path):
+    import unicodedata
+
+    manifest = build("fixture", tmp_path, encoder=FakeEncoder())
+    assert manifest["nfc_changed"] >= 0
+    for f in (tmp_path / "processed").glob("*.jsonl"):
+        text = f.read_text(encoding="utf-8")
+        assert unicodedata.is_normalized("NFC", text), f.name

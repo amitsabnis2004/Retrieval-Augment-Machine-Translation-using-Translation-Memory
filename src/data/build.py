@@ -14,6 +14,7 @@ os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 import argparse  # noqa: E402
 import hashlib  # noqa: E402
 import json  # noqa: E402
+import unicodedata  # noqa: E402
 from datetime import datetime, timezone  # noqa: E402
 from importlib import metadata  # noqa: E402
 from itertools import chain  # noqa: E402
@@ -26,7 +27,7 @@ from src.data import scales as scales_mod  # noqa: E402
 from src.data.align import align_scores  # noqa: E402
 from src.data.sources import load_bpcc, load_eval_texts, load_samanantar  # noqa: E402
 from src.data.split import SPLIT_ORDER, dedupe, remove_leaks, split  # noqa: E402
-from src.data.text import clean_quotes, normalize, pair_id, reject_reason  # noqa: E402
+from src.data.text import clean_text, normalize, pair_id, reject_reason  # noqa: E402
 from src.tm_indexer.index import build_index, save_index, set_ef  # noqa: E402
 from src.tm_indexer.store import TranslationMemoryRepository  # noqa: E402
 
@@ -77,7 +78,11 @@ def _load(cfg: dict, total: int, stats: dict) -> list[dict]:
     return list(chain(*streams))
 
 
-def build(scale: str, out: Path, encoder=None, stop_after: str | None = None) -> dict:
+# --light: smaller GPU batches, short rests, and saved progress so a crash loses at most one chunk.
+LIGHT_BATCH, LIGHT_CHUNK, LIGHT_PAUSE = 32, 5_000, 2.0
+
+
+def build(scale: str, out: Path, encoder=None, stop_after: str | None = None, light: bool = False) -> dict:
     cfg = scales_mod.SCALES[scale]
     out = Path(out)
     sizes = cfg["sizes"]
@@ -89,9 +94,10 @@ def build(scale: str, out: Path, encoder=None, stop_after: str | None = None) ->
     rows = _load(cfg, sum(sizes.values()), stats)
     counts["loaded"] = _counts(rows)
 
-    kept = []
+    kept, nfc_changed = [], 0
     for r in rows:
-        r["source_text"], r["target_text"] = clean_quotes(r["source_text"]), clean_quotes(r["target_text"])
+        nfc_changed += not all(unicodedata.is_normalized("NFC", r[k] or "") for k in ("source_text", "target_text"))
+        r["source_text"], r["target_text"] = clean_text(r["source_text"]), clean_text(r["target_text"])
         reason = reject_reason(r["source_text"], r["target_text"])
         if reason:
             rejected[reason] = rejected.get(reason, 0) + 1
@@ -104,15 +110,19 @@ def build(scale: str, out: Path, encoder=None, stop_after: str | None = None) ->
     if encoder is None:
         from src.embeddings.labse import EmbeddingService
 
-        encoder = EmbeddingService()
-    scores = align_scores(kept, encoder)
+        encoder = EmbeddingService(batch_size=LIGHT_BATCH) if light else EmbeddingService()
+    if light:
+        scores = align_scores(kept, encoder, chunk=LIGHT_CHUNK, checkpoint=out / "processed" / "align_parts",
+                              pause=LIGHT_PAUSE)
+    else:
+        scores = align_scores(kept, encoder)
     pool = [{"id": pair_id(r["source_text"]), "source_text": r["source_text"], "target_text": r["target_text"],
              "domain": "general", "corpus_source": r["corpus_source"], "align_score": float(s)}
             for r, s in zip(kept, scores)]
     manifest = {"scale": scale, "seed": SEED, "created_at": datetime.now(timezone.utc).isoformat(),
                 "sources": {s: scales_mod.SOURCES[s] for s in sorted({r["corpus_source"] for r in rows})},
                 "thresholds": {"align": cfg["align"], "align_strict": cfg["align_strict"]},
-                "bad_rows": stats.get("bad_rows", 0), "rejected": dict(sorted(rejected.items())),
+                "bad_rows": stats.get("bad_rows", 0), "nfc_changed": nfc_changed, "rejected": dict(sorted(rejected.items())),
                 "rejected_by_source": {s: dict(sorted(v.items())) for s, v in sorted(rejected_by_source.items())},
                 "counts": counts, "dropped": {}, "versions": _versions()}
     if stop_after == "align":
@@ -179,8 +189,9 @@ def main() -> None:
     ap.add_argument("--scale", required=True, choices=sorted(scales_mod.SCALES))
     ap.add_argument("--out", type=Path, default=Path("data"))
     ap.add_argument("--stop-after", choices=["align"], default=None)
+    ap.add_argument("--light", action="store_true", help="lower GPU load and resumable alignment")
     a = ap.parse_args()
-    m = build(a.scale, a.out, stop_after=a.stop_after)
+    m = build(a.scale, a.out, stop_after=a.stop_after, light=a.light)
     if a.stop_after:
         keys = ("scale", "bad_rows", "rejected", "rejected_by_source", "counts")
     else:

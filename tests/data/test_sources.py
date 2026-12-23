@@ -1,3 +1,4 @@
+import pytest
 import json
 from pathlib import Path
 
@@ -43,3 +44,22 @@ def test_in22_column_names():
     assert _in22_column(["id", "sentence_eng_Latn"], "eng_Latn", "r") == "sentence_eng_Latn"
     with pytest.raises(ValueError, match="columns are"):
         _in22_column(["id", "sentence"], "kan_Knda", "r")
+
+
+@pytest.mark.parametrize("prefix", ["", "./"])
+def test_ensure_flores_reads_either_member_prefix(tmp_path, prefix):
+    # The real archive stores its members as "./flores200_dataset/...".
+    import io
+    import tarfile
+
+    from src.data.sources import FLORES_FILES, ensure_flores
+
+    with tarfile.open(tmp_path / "flores200_dataset.tar.gz", "w:gz") as tar:
+        for m in FLORES_FILES:
+            data = f"text of {m}\n".encode("utf-8")
+            info = tarfile.TarInfo(prefix + m)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    ensure_flores(tmp_path)
+    for m in FLORES_FILES:
+        assert (tmp_path / m).read_text(encoding="utf-8") == f"text of {m}\n"

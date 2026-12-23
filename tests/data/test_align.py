@@ -49,3 +49,29 @@ def test_align_scores_chunked_equals_whole():
     whole = align_scores(pairs, FakeEncoder(), chunk=1000)
     assert np.allclose(align_scores(pairs, FakeEncoder(), chunk=5), whole, atol=1e-6)
     assert whole.shape == (23,) and whole.dtype == np.float32
+
+
+def test_align_scores_resumes_from_checkpoint(tmp_path):
+    class Counting(FakeEncoder):
+        calls = 0
+
+        def encode(self, texts):
+            Counting.calls += 1
+            return super().encode(texts)
+
+    pairs = [{"source_text": f"en {i}", "target_text": f"kn {i % 3}"} for i in range(10)]
+    whole = align_scores(pairs, FakeEncoder())
+    first = align_scores(pairs, Counting(), chunk=4, checkpoint=tmp_path)
+    assert np.allclose(first, whole) and Counting.calls == 6  # 3 chunks, 2 sides each
+
+    parts = sorted(tmp_path.glob("*.npy"))
+    parts[0].write_bytes(b"broken by a crash")
+    parts[1].unlink()
+    Counting.calls = 0
+    again = align_scores(pairs, Counting(), chunk=4, checkpoint=tmp_path)
+    assert np.array_equal(again, first) and Counting.calls == 4  # only the 2 lost chunks
+
+    pairs[0]["target_text"] = "changed"
+    Counting.calls = 0
+    align_scores(pairs, Counting(), chunk=4, checkpoint=tmp_path)
+    assert Counting.calls == 2  # changed text is never served from a saved chunk

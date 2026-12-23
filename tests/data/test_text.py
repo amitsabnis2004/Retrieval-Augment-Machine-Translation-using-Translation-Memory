@@ -41,3 +41,13 @@ def test_reject_quote_mismatch():
 def test_pair_id_normalized():
     assert pair_id("Hello, world") == pair_id("hello world")
     assert pair_id("Hello, world") != pair_id("Hello, there")
+
+
+def test_clean_text_stores_nfc():
+    from src.data.text import clean_text
+
+    two_part, one_char = "\u0c95\u0cc6\u0cc2", "\u0c95\u0cca"  # the same syllable, "ko"
+    assert clean_text(two_part) == one_char
+    assert clean_text(f'"""{two_part}"""') == f'"{one_char}"'  # quotes are still repaired
+    assert clean_text(one_char) == one_char
+    assert pair_id(f"x {two_part}") == pair_id(f"x {one_char}")  # so IDs do not change

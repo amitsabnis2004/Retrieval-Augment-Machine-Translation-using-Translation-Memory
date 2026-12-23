@@ -41,3 +41,5 @@ data/tm_store/*.db
 spikes/*/out/
 data/checks/
 data/*.log
+data/app/
+results/*/sentences.jsonl

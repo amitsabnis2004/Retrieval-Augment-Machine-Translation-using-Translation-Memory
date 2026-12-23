@@ -40,6 +40,11 @@ def clean_quotes(text: str) -> str:
     return " ".join(text.split())
 
 
+def clean_text(text: str) -> str:
+    """Stored form of a sentence: NFC (one code point per composed vowel sign), quotes repaired."""
+    return clean_quotes(unicodedata.normalize("NFC", text or ""))
+
+
 def reject_reason(en: str, kn: str) -> str | None:
     """Why a pair is dropped: "empty", "wrong_script", "length_ratio", "quote_mismatch", or None to keep it."""
     en, kn = clean_quotes(en), clean_quotes(kn)
