@@ -19,3 +19,7 @@ class EmbeddingService:
             normalize_embeddings=True, show_progress_bar=False,
         )
         return vecs.astype(np.float32)
+
+    def is_too_long(self, text: str) -> bool:
+        """True when encode() would truncate the text."""
+        return len(self.model.tokenizer(text)["input_ids"]) > self.model.max_seq_length
