@@ -2,7 +2,7 @@
 id: SPEC-005
 title: Context-aware LoRA adapter
 type: experiment
-status: draft
+status: approved
 owner: Amit A Sabnis
 depends_on: [SPEC-001, SPEC-002, SPEC-003, SPEC-004]
 created: 2026-12-07
@@ -54,3 +54,4 @@ An example that does not fit whole with the query in 256 tokens is dropped, neve
 ## Change log
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-24 | Approved | Amit A Sabnis |

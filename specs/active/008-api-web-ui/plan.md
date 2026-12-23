@@ -70,5 +70,6 @@
 
 ### Task 4: Real components
 
-- [ ] Add `RAMT_COMPONENTS=real`: `SemanticRetriever` (SPEC-003), `TranslationService` (SPEC-005), `QualityGate` (SPEC-006) or `ThresholdGate`.
+- [ ] Add `RAMT_COMPONENTS=real`: `SemanticRetriever` (SPEC-003), `TranslationService` (SPEC-005), `load_gate` (SPEC-006), which falls back to `ThresholdGate(0.75, 1)`. One example at most in Review 1. The run folder comes from env `RAMT_RUN`.
+- [ ] Add `fitting(text, matches) -> list[dict]` to the `Translator` protocol and call it on the gate's selection. An example the model cannot take is not `accepted`, and `used_retrieval` is false if none is left. Test it with a stub.
 - [ ] Repeat the browser check with real translations; write `results.md`.

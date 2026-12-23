@@ -2,7 +2,7 @@
 id: SPEC-006
 title: Learned quality gate and adaptive top-k
 type: experiment
-status: draft
+status: approved
 owner: Amit A Sabnis
 depends_on: [SPEC-003, SPEC-004, SPEC-005]
 created: 2026-12-07
@@ -66,3 +66,4 @@ No candidates means no context and no model call for the gate. A missing gate fi
 ## Change log
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-24 | Approved | Amit A Sabnis |
