@@ -9,7 +9,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | Environment | Done. Python 3.11 venv, CUDA on RTX 5060, IndicTrans2 and LaBSE downloaded to `D:\hf-cache` |
 | SPEC-001 Context injection spike | **Done** and archived: examples go into the source text (option A); without an example the untuned model translates |
 | SPEC-002 Data and TM | In progress: Tasks 1 to 6 done and reviewed; Task 7 threshold sheet ready, being marked by Amit |
-| SPEC-008 | In progress: API done with stand-in parts; web page being built |
+| SPEC-008 | In progress: API and web page done with stand-in parts; the real model and retriever plug in later (Task 4) |
 | SPEC-004 | In progress: AC-2 to AC-4 met; real BERTScore run left |
 | SPEC-003 | In progress: retriever built; check on the real translation memory left |
 | SPEC-005 to 007 | Drafts, awaiting approval |
@@ -46,6 +46,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
+- SPEC-008 Task 3 done and reviewed: the web page works against the API with stand-in parts and shows whether examples were used, skipped or not found. Checked in Edge at laptop and phone width; 30 API tests pass. The Kannada shown is still placeholder text.
 - SPEC-001 **done** and archived. Amit approved option A, and the untuned model (adapter off) as the fallback when no example is used. The SPEC-005 and SPEC-006 drafts now say the same, and SPEC-006 section 3 carries the literature findings. Both are still drafts awaiting approval.
 - SPEC-001 Task 5: the corrected rerun **passes**. On 600 held-out rows close − random is +1.31 [+0.49, +2.14]; recomputed separately with the same result, no leakage found. Limits: close is not significantly better than no example (+0.57 [−0.22, +1.30]) or than the untuned model (−0.22 [−1.15, +0.74]). Room for a perfect gate: +1.14 over the best fixed policy with the trained model as fallback, +2.57 with the untuned model.
 - SPEC-006 literature review written (`specs/active/006-quality-gate/literature.md`): learned per-sentence selection already exists (He et al. 2010; Li et al. 2026), so the general idea cannot be claimed as new. No study of our exact setting was found in a limited search. The file has a safe wording for the claim.

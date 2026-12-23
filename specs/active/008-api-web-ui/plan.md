@@ -64,9 +64,9 @@
 
 **Files:** `frontend/` (Next.js, TypeScript, one page).
 
-- [ ] Add stub triggers so each state can be reached: input containing "skip" returns only matches below the threshold, "nomatch" returns none, "fail" makes retrieval raise. Stubs only; never in the real components.
-- [ ] Input box with a character count, translate button, compare-baseline switch; the Kannada result; "examples used" or "examples skipped"; the examples with scores; loading, error, warning and no-match states. Kannada font: Noto Sans Kannada, served locally.
-- [ ] Browser check of each state against the stub API; screenshots for `results.md`.
+- [x] Add stub triggers so each state can be reached: input containing "skip" returns only matches below the threshold, "nomatch" returns none, "fail" makes retrieval raise. Stubs only; never in the real components.
+- [x] Input box with a character count, translate button, compare-baseline switch; the Kannada result; "examples used" or "examples skipped"; the examples with scores; loading, error, warning and no-match states. Kannada font: Noto Sans Kannada, served locally.
+- [x] Browser check of each state against the stub API; screenshots for `results.md`.
 
 ### Task 4: Real components
 

@@ -1,4 +1,8 @@
-"""Stand-ins for the models, so the API and UI can be built without them."""
+"""Stand-ins for the models, so the API and UI can be built without them.
+
+Words in the input reach the UI states, in any letter case: "skip" returns only matches
+below the gate threshold, "nomatch" returns none, "fail" makes retrieval raise.
+"""
 from src.app.contracts import Components
 from src.app.gate import ThresholdGate
 
@@ -12,13 +16,19 @@ _EXAMPLES = [
 
 class StubRetriever:
     def search(self, text: str, k: int = 5, domain: str | None = None) -> list[dict]:
-        if not text.strip():
+        words = text.lower()
+        if "fail" in words:
+            raise RuntimeError("Stub retrieval failure, asked for by the input")
+        if not words.strip() or "nomatch" in words:
             return []
+        examples = _EXAMPLES
+        if "skip" in words:
+            examples = [e for e in _EXAMPLES if e[2] < ThresholdGate().threshold]
         return [{"entry_id": f"stub-{rank}", "source_text": source, "target_text": target,
                  "domain": "stub", "dense_score": score, "lexical_overlap": 0.0,
                  "number_match": 1.0, "name_match": 1.0, "same_domain": False,
                  "length_ratio": 1.0, "rerank_score": score, "rank": rank}
-                for rank, (source, target, score) in enumerate(_EXAMPLES[:k], 1)]
+                for rank, (source, target, score) in enumerate(examples[:k], 1)]
 
 
 class StubTranslator:

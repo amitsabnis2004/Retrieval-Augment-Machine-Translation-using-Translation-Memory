@@ -43,3 +43,10 @@ data/checks/
 data/*.log
 data/app/
 results/*/sentences.jsonl
+
+# Web page (frontend/)
+node_modules/
+.next/
+.env*.local
+frontend/next-env.d.ts
+*.tsbuildinfo
