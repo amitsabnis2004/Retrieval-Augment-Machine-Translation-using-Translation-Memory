@@ -22,8 +22,8 @@ AC-1 to AC-6: open until the real build (Task 8).
 | Source | Marked | Wrong |
 |---|---|---|
 | Samanantar | 114 | 27 (24%) |
-| BPCC MASSIVE | 12 | 6 |
-| BPCC ILCI, Wiki and Daily | 74 | 3 (4%) |
+| BPCC MASSIVE (2 of them also in Daily) | 8 | 6 |
+| BPCC ILCI, Wiki and Daily | 78 | 3 (4%) |
 
 - Filters built on our own translation are only a little better (AUC 0.57 to 0.69) and reach 4% wrong only by dropping 88% of the pairs. They would also favour the untuned model if used on `val` or `test`.
 
@@ -37,8 +37,23 @@ Share of 2,000 sentences with an example at 0.75 or higher in a 50,000-pair TM (
 | ILCI, Wiki, Daily, MASSIVE | 16% | 106,581 |
 | ILCI, Wiki, Daily | 10% | 95,070 |
 
-SPEC-005 needs at least 2,500 training sentences with a close example, so the human sources alone are too few at 10,000 training rows.
+Keeping only high-scoring Samanantar pairs, with a larger TM (1,500 sentences, all sources but Samanantar at 0.75):
+
+| Samanantar kept from | Unique pairs | TM of 50,000 | TM of 90,000 |
+|---|---|---|---|
+| 0.90 | 124,827 | 21% | 25% |
+| 0.85 | 169,099 | 27% | **31%** |
+| 0.85, without MASSIVE | 157,588 | 25% | 29% |
+
+SPEC-005 needs at least 2,500 of its 10,000 training sentences (25%) to have a close example, so the human sources alone are too few.
 
 ### Follow-up sheet, not marked yet
 
 `python -m src.data.check_sheets --scale review1 --recheck` wrote `data/checks/recheck.csv`: 100 new pairs, namely 40 Samanantar at 0.85 to 0.90, 40 Samanantar at 0.90 or higher, 20 MASSIVE at 0.75 or higher.
+
+**Proposed rule, awaiting Amit, to be fixed before marking:** a group is kept if at most 5% of it is wrong (at most 2 of 40, or 1 of 20).
+- ILCI, Wiki and Daily keep 0.75.
+- Samanantar is used from 0.85 if both its groups pass, from 0.90 if only the higher one passes, and not at all otherwise.
+- MASSIVE is used from 0.75 if it passes, otherwise dropped.
+- The Review 1 TM grows from 50,000 to 90,000 pairs, so that more sentences find a close example.
+- AC-5 stays as it is: the finished TM and test set still get their own hand check.

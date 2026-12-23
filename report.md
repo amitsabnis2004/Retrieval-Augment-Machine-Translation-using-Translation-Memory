@@ -51,7 +51,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 
 ### 2026-12-24
 - SPEC-002 Task 7: Amit marked the threshold sheet and **0.75 fails**: 19 of 100 pairs above it are wrong (limit 5). Raising it to 0.80 will not help, because Samanantar was already filtered with the same score; 24% of its marked pairs are wrong, against 4% for the human-translated ILCI, Wiki and Daily. A 100-pair follow-up sheet by source is ready. Details: `specs/active/002-data-translation-memory/results.md`.
-- SPEC-005 `predict` and SPEC-006 Tasks 2 and 3: code done and reviewed on made-up data (156 gate, scoring and prediction tests pass). No real results yet.
+- SPEC-005 Tasks 2 to 4 and SPEC-006 Tasks 2 and 3: all code done and reviewed, tested on made-up data. A short GPU check of the training code used 3.8 GB, against 7.6 GB in SPEC-001. No real results yet.
 - SPEC-005 Tasks 2 to 4 and SPEC-006 Tasks 2 and 3: code started on made-up data while Amit marks the threshold sheet. The real runs need the SPEC-002 build.
 - SPEC-005 placeholder fix approved by Amit and built: sentences with long numbers, dates or links now keep them in 40 of 53 real cases (17 before) and 12 of 12 hand-written ones. These sentences (0.9%) always use the untuned model without an example. 233 tests pass.
 - SPEC-005 Task 1 done and reviewed: context builder and translation service. Without an example the output is identical to the untuned model's (50 of 50). **Finding:** long numbers, dates and links are sometimes lost, also by the untuned model, because the toolkit does not recognise how the model writes its placeholders. It concerns 0.9% of pairs and does not affect the SPEC-001 result. A fix is proposed in `specs/active/005-context-lora/results.md`.
