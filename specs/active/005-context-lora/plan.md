@@ -53,10 +53,10 @@
   - `fitting(text: str, matches: list[dict]) -> list[dict]`: the matches `translate` would really use.
   - `translate_batch(texts: list[str], matches: list[list[dict]], batch_size: int = 8, force_adapter: bool = False) -> list[str]`. `force_adapter` keeps the adapter on without examples; only for the "adapter without context" system.
 
-- [ ] Tests, context: an empty list gives the same string as the untuned input; one example gives exactly the constrained format with the Kannada in native script; an example that does not fit is absent from both the string and the returned list; a sentence containing `###` uses no example; numbers in the example do not enter the query's placeholder map.
-- [ ] Tests, service with a fake model that records whether the adapter was on: off for empty matches, on for a used example, off when the only example does not fit; a mixed batch keeps its order; after a call that raises, the next call restores its own numbers; empty text returns "" without calling the model.
-- [ ] Slow test (AC-4): 50 English sentences written into the test, through `load(adapter)` with empty matches and through a separately loaded untuned model with the same batches: outputs identical. Use the SPEC-001 rerun adapter `spikes/001/out/rerun/A`; skip if it is absent.
-- [ ] One-off parity check, not committed: for the 600 rows of `spikes/001/out/rerun/heldout.jsonl`, `build` gives the same strings as the spike's `build_source`. Record the count in `results.md`.
+- [x] Tests, context: an empty list gives the same string as the untuned input; one example gives exactly the constrained format with the Kannada in native script; an example that does not fit is absent from both the string and the returned list; a sentence containing `###` uses no example; numbers in the example do not enter the query's placeholder map.
+- [x] Tests, service with a fake model that records whether the adapter was on: off for empty matches, on for a used example, off when the only example does not fit; a mixed batch keeps its order; after a call that raises, the next call restores its own numbers; empty text returns "" without calling the model.
+- [x] Slow test (AC-4): 50 English sentences written into the test, through `load(adapter)` with empty matches and through a separately loaded untuned model with the same batches: outputs identical. Use the SPEC-001 rerun adapter `spikes/001/out/rerun/A`; skip if it is absent.
+- [x] One-off parity check, not committed: for the 600 rows of `spikes/001/out/rerun/heldout.jsonl`, `build` gives the same strings as the spike's `build_source`. Record the count in `results.md`.
 
 ### Task 2: Examples for every split
 

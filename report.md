@@ -12,7 +12,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | SPEC-008 | In progress: API and web page done with stand-in parts; the real model and retriever plug in later (Task 4) |
 | SPEC-004 | In progress: AC-2 to AC-4 met; real BERTScore run left |
 | SPEC-003 | In progress: retriever built; check on the real translation memory left |
-| SPEC-005, 006 | In progress: plans accepted, Task 1 of each being built |
+| SPEC-005, 006 | In progress: Task 1 of each done; the rest needs the real data build |
 | SPEC-007 | Draft (Review 2) |
 | Review 1 date | About 2026-12-31 (3 weeks from 2026-12-10) |
 
@@ -30,6 +30,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] Fallback when the gate says no: the untuned model (2026-12-24)
 - [x] SPEC-005 and SPEC-006: approved (2026-12-24)
 - [x] SPEC-005 and SPEC-006: plans accepted (2026-12-24): one example per sentence, train on examples scoring 0.75 or higher
+- [ ] SPEC-005: approve the placeholder fix (numbers, dates, links)
 - [ ] Agree a smaller Review 1 scope
 - [x] Review 1 date (about 2026-12-31)
 
@@ -48,6 +49,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
+- SPEC-005 Task 1 done and reviewed: context builder and translation service. Without an example the output is identical to the untuned model's (50 of 50). **Finding:** long numbers, dates and links are sometimes lost, also by the untuned model, because the toolkit does not recognise how the model writes its placeholders. It concerns 0.9% of pairs and does not affect the SPEC-001 result. A fix is proposed in `specs/active/005-context-lora/results.md`.
 - SPEC-006 Task 1 done and reviewed: the gate code decides in under 0.25 ms per sentence (limit 10 ms), measured with stand-in models; 39 tests pass. It is not trained yet: that needs the SPEC-005 predictions.
 - SPEC-005 and SPEC-006 plans accepted by Amit. Task 1 of each started (context builder and translation service; gate features and `QualityGate`).
 - SPEC-005 and SPEC-006 approved by Amit; Review 1 plans written, awaiting review. Measured on 3,000 pairs: one example fits the 256-token limit 98% of the time, two 80%, three 46%. The Review 1 plans therefore use one example per sentence and move adaptive top-k to Review 2.
