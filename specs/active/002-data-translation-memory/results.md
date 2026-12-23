@@ -97,3 +97,42 @@ From here on a separate Opus agent marks the sheets. Before that, it marked 100 
 - It found clear errors Amit had passed, such as "jalebi" translated as "jelly" and "nausea" as "drowsiness". It passed 8 pairs Amit had rejected, mostly short ones with a small addition.
 - So the marks to come are not equal to a human check, and their counts are not directly comparable with the first two sheets.
 - On the 19 pairs from ILCI, Wiki and Daily, the sources still in use, Amit rejected none and the agent 3. With such a small sample this is only a hint, but AC-5 may turn out harder to pass with this marker.
+
+## Task 8: the Review 1 build (2026-12-24)
+
+`python -m src.data.build --scale review1 --light` took 16 minutes, then `python -m src.data.verify --scale review1` recomputed the checks from the files on disk. Logs: `data/build_review1.log`, `data/verify_review1.log`; manifest: `data/manifests/review1.json`.
+
+| Set | Pairs | ILCI | Wiki | Daily |
+|---|---|---|---|---|
+| TM | 60,000 | 37,760 | 18,320 | 3,920 |
+| train | 22,000 | 13,845 | 6,717 | 1,438 |
+| gate_train | 5,000 | 3,147 | 1,527 | 326 |
+| gate_dev | 1,000 | 630 | 305 | 65 |
+| val, test | 2,000 each | 1,208 | 662 | 130 |
+
+No set is short; 5,672 pairs are unused.
+
+| Criterion | Result |
+|---|---|
+| AC-1 one command, filters fire | Pass: 343,699 pairs read; 13,481 rejected (5,465 length, 5,815 quotes, 2,201 script); 99,408 left after the alignment and source rules; 1,736 duplicates removed. Fixture tests pass |
+| AC-2 no overlap | Pass: 0 shared sentences in 21 comparisons (all sets with each other and with 9,059 FLORES-200 and IN22 sentences) |
+| AC-3 rows match vectors | Pass: 60,000 rows and vectors; every stored vector matches its own sentence (lowest cosine 0.99998) |
+| AC-4 recall@10 | Pass: 0.990 on 1,000 `val` sentences, `efSearch` 128 (limit 0.95) |
+| AC-5 misaligned pairs | **Fail:** 12 of 100 in the TM (limit 5), 5 of 100 in `test` (limit 3), marked by a model |
+| AC-6 manifest | Pass: all fields present; sizes and file hashes match |
+
+### AC-5 (marked by an Opus agent, not by a person)
+
+`python -m src.data.check_sheets --scale review1 --ac5` drew 100 TM and 100 `test` pairs. The agent got them mixed, without scores, sources or limits. Marks: `data/checks/ac5_*_marked_opus_2026-12-24.csv` (not committed).
+
+| Source | TM wrong | `test` wrong |
+|---|---|---|
+| ILCI | 9 of 62 | 4 of 65 |
+| Wiki | 2 of 29 | 1 of 31 |
+| Daily | 1 of 9 | 0 of 4 |
+| **All** | **12 of 100** | **5 of 100** |
+
+- All 17 rejected pairs are the same sentence on both sides with a mistake in the translation: a wrong place (Patan, Patna), a wrong number ("one or two" as "two or three"), swapped facts, or added or lost details. None is a pair of unrelated sentences.
+- The agent was unsure about 7 of the 17 (4 in the TM, 3 in `test`). Without those it would be 8 and 2, so the TM fails either way.
+- The agent's instructions were stricter than Amit's ("translates the English, even loosely"): they named wrong names, numbers and missing parts as reasons to reject. On these sources Amit rejected 3 of 78 pairs in the first sheet.
+- A higher LaBSE cutoff is not expected to help: the score did not separate good from bad pairs in Task 7 (AUC 0.51), and the 5 rejected `test` pairs score 0.80 to 0.90.

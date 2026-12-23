@@ -133,8 +133,8 @@ Manifest: `scale`, `seed`, `created_at`, sources with licence and URL, counts af
 
 ### Task 8: Real build and results
 
-- [ ] `ramt-runner`: `python -m src.data.build --scale review1`; log to `data/build_review1.log`; report counts, shortfall and runtime.
-- [ ] `python -m src.data.check_sheets --scale review1` for AC-5; **user step**: mark both sheets. Pass: at most 5 misaligned in `tm`, at most 3 in `test`.
-- [ ] Recall script for AC-4 on 1,000 `val` English queries; raise `efSearch` until ≥ 0.95; record the value in the manifest.
-- [ ] Write `results.md` with the command and real output for AC-1 to AC-6.
-- [ ] Update `diagrams/code/offline-tm-diagram2.uml`: FLORES-200 removed as a TM source, BPCC-H added, alignment filter step added.
+- [x] `ramt-runner`: `python -m src.data.build --scale review1`; log to `data/build_review1.log`; report counts, shortfall and runtime.
+- [ ] `python -m src.data.check_sheets --scale review1 --ac5` for AC-5; an Opus agent marks both sheets (2026-12-24: 12 and 5 wrong, **fails**; waiting for Amit's decision). Pass: at most 5 misaligned in `tm`, at most 3 in `test`.
+- [x] Recall script (`src/data/verify.py`) for AC-4 on 1,000 `val` English queries; raise `efSearch` until ≥ 0.95; record the value in the manifest.
+- [x] Write `results.md` with the command and real output for AC-1 to AC-6.
+- [x] Update `diagrams/code/offline-tm-diagram2.uml`: FLORES-200 removed as a TM source, BPCC-H added, alignment filter step added.
