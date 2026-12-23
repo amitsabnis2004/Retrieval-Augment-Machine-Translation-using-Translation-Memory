@@ -16,7 +16,7 @@ The untuned model is not trained to use a retrieved example.
 **Non-goals:** full fine-tuning, other languages, deciding when to use context (SPEC-006).
 
 ## 3. Background
-Injection method comes from SPEC-001. ramt-train skill.
+Injection method: source concatenation, chosen in [SPEC-001](../../archive/001-context-injection-spike/results.md). There, on 600 held-out rows, a close example beat a random one (+1.31 chrF++) but not the untuned model (−0.22, not significant). ramt-train skill.
 
 ## 4. Approach
 LoRA (start r=16, alpha=32) on attention projections, trained on examples whose context comes from SPEC-003, mixed with no-context and random-context examples. Full fine-tuning is rejected for cost and forgetting.
@@ -29,7 +29,7 @@ LoRA (start r=16, alpha=32) on attention projections, trained on examples whose 
 | Out | `runs/<date>-<name>/` and adapter weights | As in ramt-train | 006, 008 |
 
 ## 6. Behaviour and edge cases
-Context is truncated before the query. With no matches the adapter is disabled, so the output equals the baseline.
+An example that does not fit whole with the query in 256 tokens is dropped, never cut; the query is never cut. With no usable example the adapter is disabled, so the output equals the untuned baseline.
 
 ## 7. Experiment design
 - **Hypothesis:** retrieved context with the adapter beats the untuned baseline on sentences that have matches.

@@ -21,7 +21,7 @@ English input
   → Kannada output
 ```
 
-Whether IndicTrans2 can make use of a Kannada example is still to be tested ([SPEC-001](specs/active/001-context-injection-spike/spec.md)).
+A trained IndicTrans2 responds to the example's content: a close example beats a random one ([SPEC-001](specs/archive/001-context-injection-spike/results.md)). Whether examples improve on the untuned model is still to be tested.
 
 ## Plan
 

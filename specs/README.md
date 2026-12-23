@@ -9,7 +9,6 @@ Novelty: a **learned quality gate** that decides, per sentence, whether retrieve
 
 | Spec | Status | Owner | Depends on | Delivers |
 |---|---|---|---|---|
-| [001 Context injection spike](active/001-context-injection-spike/spec.md) | in-progress | Amit | none | Decision: how IndicTrans2 receives an example |
 | [002 Data and translation memory](active/002-data-translation-memory/spec.md) | in-progress | Niranjan | none | Splits, TM database, FAISS index |
 | [003 Hybrid retrieval and reranking](active/003-hybrid-retrieval-rerank/spec.md) | in-progress | Gautam | 002 | Ranked candidates with signals |
 | [004 Evaluation harness](active/004-evaluation-harness/spec.md) | in-progress | Sujit | 002 | Scores, significance, challenge sets |
@@ -22,10 +21,11 @@ Novelty: a **learned quality gate** that decides, per sentence, whether retrieve
 
 | Spec | Final status | Date | Note |
 |---|---|---|---|
+| [001 Context injection spike](archive/001-context-injection-spike/spec.md) | done | 2026-12-24 | Examples go into the source text (option A); without an example the untuned model translates |
 
 ## Order
 
-001 and 002 can start now. 003 and 004 follow 002. Then 005, then 006. 008 can be built early against a stub model; 007 comes last.
+001 is done. 003 and 004 follow 002. Then 005, then 006. 008 can be built early against a stub model; 007 comes last.
 
 ## Reviews
 

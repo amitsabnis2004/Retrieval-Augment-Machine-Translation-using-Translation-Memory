@@ -16,10 +16,10 @@ A similar example is not always a useful one. A fixed cutoff such as 0.75 cannot
 **Non-goals:** retraining the translation model, a neural reranker, learning from user feedback.
 
 ## 3. Background
-Related work: [comparison of example retrieval methods](https://arxiv.org/html/2404.02835), [TM-gated hybrid system](https://www.sciencedirect.com/science/article/pii/S2667305326000487). A quick search on 2026-12-07 found no learned gate for English-Kannada with IndicTrans2. **A full literature review is required (AC-1) before claiming novelty.**
+Full review: [literature.md](literature.md) (2026-12-24, limited web search). Closest work: [He et al. 2010](https://aclanthology.org/P10-1064.pdf) train a classifier that picks a translation-memory hit or machine translation per sentence; [Li et al. 2026](https://arxiv.org/html/2610.19528v1) learn when to retrieve for translation; [Tezcan et al. 2021](https://www.mdpi.com/2227-9709/8/1/7) use a fixed match-score threshold. The general idea is therefore not new. The difference: a small gate that decides, before translating, whether an IndicTrans2 model receives examples, for English to Kannada. No study of that setting was found. Do not claim "first".
 
 ## 4. Approach
-1. For each `gate_train` sentence, translate with and without context.
+1. For each `gate_train` sentence, translate with context (adapter on) and with the untuned model (adapter off). The untuned model is the fallback whenever context is not used (decided 2026-12-24).
 2. Label 1 if sentence chrF++ improves by more than margin δ, else 0.
 3. Train logistic regression and gradient boosting on the SPEC-003 signals of the top candidates.
 4. At inference, use context only if the predicted probability passes a threshold chosen on `gate_dev`.
@@ -41,7 +41,7 @@ No candidates means no context and no model call for the gate. A missing gate fi
 ## 7. Experiment design
 - **Hypothesis:** the learned gate gives higher chrF++ than every fixed policy.
 - **Policies:** never use; always use; best dense-score threshold; rules (score, numbers, names, domain); learned gate; oracle that picks the better output (upper bound).
-- **Ablation:** drop each signal group; fixed k against adaptive k.
+- **Ablation:** drop each signal group; fixed k against adaptive k; fallback to the trained model without context, to separate the effect of the examples from the effect of the adapter.
 - **Data:** `gate_train`, `gate_dev`, then once on `test` and challenge sets.
 - **Metrics:** corpus chrF++ and BLEU, share of sentences using context, share made worse than baseline, latency.
 - **Stop early if:** the oracle beats the best fixed policy by less than 1 chrF++ point on `gate_dev`; there is then nothing worth learning.
@@ -60,6 +60,7 @@ No candidates means no context and no model call for the gate. A missing gate fi
 ## 9. Constraints, risks, open questions
 - Sentence chrF++ is a noisy label; try δ values and have raters check a sample.
 - Too few positive labels is possible; AC-2 exposes it early.
+- In SPEC-001 a perfect choice gained 2.57 chrF++ over the best fixed policy with the untuned fallback, but 1.14 with the trained model as fallback. Part of the larger figure comes from choosing between two models, not from the examples.
 - The class and ER diagrams need `QualityGate` and its decision added.
 
 ## Change log

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11, transformers 4.49.0, peft, IndicTransToolkit, sentence-transformers (LaBSE), faiss-cpu, sacrebleu, pytest.
 
-**Spec:** `specs/active/001-context-injection-spike/spec.md`
+**Spec:** `specs/archive/001-context-injection-spike/spec.md`
 
 ## Global Constraints
 
@@ -78,7 +78,7 @@
 - [x] ~~User step: mark 200 FLORES rows~~ Replaced (spec change log 2026-12-08): FLORES dev has only 7 close examples.
 - [x] `python data.py heldout`: stream on past the pool and training rows, take 5,000 more pairs (same filters, disjoint from pool and training), retrieve from the pool, keep score ≥ 0.75, sample 200 with seed 42. Write `out/heldout.jsonl`, `out/heldout_check.csv` (50 rows, empty `ok`), `out/heldout_manifest.json`.
 - [x] Tests: `pick_heldout` keeps only score ≥ 0.75, returns 200, same result for the same seed; `assert_disjoint` raises on a shared normalized English or Kannada.
-- [ ] **User step:** mark `ok` 1 or 0 on the 50 rows of `heldout_check.csv`; `python data.py check` prints the count. Pass: 40 or more; otherwise raise the threshold and repeat.
+- [x] **User step:** mark `ok` 1 or 0 on the 50 rows of `heldout_check.csv`; `python data.py check` prints the count. Pass: 40 or more; otherwise raise the threshold and repeat.
 
 ### Task 4: Baseline (AC-2)
 
@@ -114,6 +114,6 @@
 
 ### Task 7: Decision (AC-4)
 
-- [ ] Write the decision in `results.md`. An option passes if it overfits and close beats random with the 95% interval above 0.
+- [x] Write the decision in `results.md`. An option passes if it overfits and close beats random with the 95% interval above 0.
 - [ ] If A and B both fail, do not start option C: bring the result to the user and plan C or a backbone change.
-- [ ] Add the outcome to the spec change log; the user approves the decision.
+- [x] Add the outcome to the spec change log; the user approves the decision.

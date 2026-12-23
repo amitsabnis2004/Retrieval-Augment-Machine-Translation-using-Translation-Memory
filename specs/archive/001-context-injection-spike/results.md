@@ -157,3 +157,12 @@ Computed on NFC text by picking the better output per sentence with sentence chr
 
 - SPEC-006 stops early if the room is under 1 point, so the first row only just clears it.
 - LaBSE score does not predict the gain (correlation −0.04), as the spot-check also suggested.
+
+## AC-4: Decision
+
+**Option A, source concatenation** (approved by Amit, 2026-12-24). The input is `{example English} ### {example Kannada, native script} ### {query}`. An example that does not fit whole in 256 tokens is dropped, never cut.
+
+- Reason: it overfits 32 rows (97.61) and close beats random with the interval above 0 (+1.31 [+0.49, +2.14]), the rule fixed in the plan.
+- Options B and C were not tried, because the spec stops at the first option that passes.
+- When no example is used, the translation comes from the **untuned model** (LoRA adapter off), not the trained model without an example (approved by Amit, 2026-12-24). On the 600 rows the untuned model scored higher, 37.55 against 36.76, though not significantly.
+- Carried to SPEC-005: examples are not yet shown to improve translation over the untuned model. SPEC-005 must test that.

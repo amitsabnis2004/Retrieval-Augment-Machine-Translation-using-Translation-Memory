@@ -7,9 +7,9 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | Area | State |
 |---|---|
 | Environment | Done. Python 3.11 venv, CUDA on RTX 5060, IndicTrans2 and LaBSE downloaded to `D:\hf-cache` |
-| SPEC-001 Context injection spike | Tasks 1 to 5 done: option A passes on the corrected rerun; decision (AC-4) awaits Amit |
+| SPEC-001 Context injection spike | **Done** and archived: examples go into the source text (option A); without an example the untuned model translates |
 | SPEC-002 Data and TM | In progress: Tasks 1 to 6 done and reviewed; Task 7 threshold sheet ready, being marked by Amit |
-| SPEC-008 | In progress: API done with stand-in parts; web page next |
+| SPEC-008 | In progress: API done with stand-in parts; web page being built |
 | SPEC-004 | In progress: AC-2 to AC-4 met; real BERTScore run left |
 | SPEC-003 | In progress: retriever built; check on the real translation memory left |
 | SPEC-005 to 007 | Drafts, awaiting approval |
@@ -25,8 +25,9 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-001: corrected option A rerun chosen
 - [x] SPEC-002: quote-cleaning rule approved
 - [ ] SPEC-002 Task 7: mark `data/checks/threshold.csv` (200 pairs, ready)
-- [ ] SPEC-001 AC-4: approve option A as the way examples reach the model
-- [ ] SPEC-006: when the gate says no, fall back to the untuned model or the trained model without an example
+- [x] SPEC-001 AC-4: option A approved (2026-12-24)
+- [x] Fallback when the gate says no: the untuned model (2026-12-24)
+- [ ] SPEC-005 and SPEC-006: review and approve
 - [ ] Agree a smaller Review 1 scope
 - [x] Review 1 date (about 2026-12-31)
 
@@ -40,11 +41,12 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | 4 Baseline (AC-2) | Done | chrF++ 36.74 on 200 held-out pairs |
 | 5 Option A (AC-3) | Done, passes | Corrected rerun, 600 rows: close − random +1.31 [+0.49, +2.14]. Not significantly better than no example or the untuned model |
 | 6 Option B | Not needed | A passed |
-| 7 Decision (AC-4) | Waiting for Amit | Recommended: option A |
+| 7 Decision (AC-4) | Done | Option A; untuned model as fallback |
 
 ## Log
 
 ### 2026-12-24
+- SPEC-001 **done** and archived. Amit approved option A, and the untuned model (adapter off) as the fallback when no example is used. The SPEC-005 and SPEC-006 drafts now say the same, and SPEC-006 section 3 carries the literature findings. Both are still drafts awaiting approval.
 - SPEC-001 Task 5: the corrected rerun **passes**. On 600 held-out rows close − random is +1.31 [+0.49, +2.14]; recomputed separately with the same result, no leakage found. Limits: close is not significantly better than no example (+0.57 [−0.22, +1.30]) or than the untuned model (−0.22 [−1.15, +0.74]). Room for a perfect gate: +1.14 over the best fixed policy with the trained model as fallback, +2.57 with the untuned model.
 - SPEC-006 literature review written (`specs/active/006-quality-gate/literature.md`): learned per-sentence selection already exists (He et al. 2010; Li et al. 2026), so the general idea cannot be claimed as new. No study of our exact setting was found in a limited search. The file has a safe wording for the claim.
 - SPEC-003 Tasks 1 and 2 done and reviewed: retriever with six signals and equal-weight reranking (AC-1 and AC-2 covered by tests). Task 3 needs the real translation memory. All 147 tests pass.
