@@ -8,7 +8,7 @@ import os
 from contextlib import nullcontext
 from pathlib import Path
 
-from src.models.context import MAX_LEN, TGT_LANG, ContextBuilder
+from src.models.context import MAX_LEN, TGT_LANG, ContextBuilder, restore_forms
 
 MODEL_NAME = "ai4bharat/indictrans2-en-indic-dist-200M"
 NUM_BEAMS = 5
@@ -65,17 +65,19 @@ class TranslationService:
     def translate_batch(self, texts: list[str], matches: list[list[dict]],
                         batch_size: int = BATCH_SIZE, force_adapter: bool = False) -> list[str]:
         """Translations in the order of `texts`; empty text gives "". `force_adapter`
-        keeps the adapter on without examples."""
+        keeps the adapter on without examples, except for sentences with a placeholder."""
         self.builder.clear()
         if len(texts) != len(matches):
             raise ValueError("texts and matches must have the same length")
         self._check_adapter(force_adapter or any(matches))
         used = [self.fitting(t, m) for t, m in zip(texts, matches)]
+        adapter = [bool(u) or (force_adapter and not self.builder.has_placeholder(t))
+                   for t, u in zip(texts, used)]
         results = [""] * len(texts)
         # The adapter switch covers a whole batch, so each group is batched on its own.
         for adapter_on in (False, True):
             group = [i for i, t in enumerate(texts)
-                     if t.strip() and (force_adapter or bool(used[i])) == adapter_on]
+                     if t.strip() and adapter[i] == adapter_on]
             for start in range(0, len(group), batch_size):
                 chunk = group[start : start + batch_size]
                 self.builder.clear()
@@ -98,4 +100,6 @@ class TranslationService:
             out = self.model.generate(**x, num_beams=NUM_BEAMS, max_length=MAX_LEN, use_cache=True)
         decoded = self.tokenizer.batch_decode(out, skip_special_tokens=True,
                                               clean_up_tokenization_spaces=True)
+        maps = list(self.processor._placeholder_entity_maps.queue)
+        decoded = [restore_forms(d, m) for d, m in zip(decoded, maps, strict=True)]
         return self.processor.postprocess_batch(decoded, lang=TGT_LANG)

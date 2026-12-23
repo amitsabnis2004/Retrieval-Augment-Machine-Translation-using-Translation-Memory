@@ -15,6 +15,8 @@
 - Review 1 covers AC-1 and AC-4. AC-2 and AC-3 are Review 2; Review 1 reports them on `val` only, as preliminary. Do not read `test`, FLORES-200 or IN22.
 - Input: `eng_Latn kan_Knda {en} ### {kn, native script} ### {query}`, at most 256 tokens. An example that does not fit whole is dropped, never cut.
 - **One example per sentence in Review 1.** Measured on 3,000 pairs: one random example fits 98% of the time, two 80%, three 46%. The builder accepts a list, so Review 2 can use more.
+- A sentence with a placeholder (`ContextBuilder.has_placeholder`) never gets an example or the adapter, in any system, and is never a training row.
+- Run commands with `PYTHONHASHSEED=0`: the toolkit numbers several placeholders in an order that otherwise changes between runs.
 - No example used: the adapter is off and the output is the untuned model's. The adapter is never merged into the weights.
 - LoRA r 16, alpha 32, dropout 0.05 on `q_proj, k_proj, v_proj, out_proj`; lr 2e-4; 3 epochs; effective batch 16; beams 5; max length 256; seed 42.
 - One GPU job at a time, below-normal priority. Training peaked at 7.6 of 8 GB in SPEC-001, so use micro-batches of 8 with 2 accumulation steps.
@@ -70,9 +72,9 @@
   - `retrieved`: every row whose first match has `dense_score` >= 0.75, with that match;
   - `random`: Q / 8 other rows, each with the first match of a random `retrieved` row (Q is the number of `retrieved` rows);
   - `none`: Q / 8 further rows, no match.
-  So the mix is 80 / 10 / 10. Remaining rows are not used.
+  So the mix is 80 / 10 / 10. Remaining rows are not used. Rows with a placeholder are removed first.
 
-- [ ] Tests: the mix and counts above; same seed gives the same rows; a random match is never the row's own; no row appears twice; an interrupted run resumes to the same file; `test` is refused.
+- [ ] Tests: the mix and counts above; same seed gives the same rows; a random match is never the row's own; no row appears twice; no row has a placeholder; an interrupted run resumes to the same file; `test` is refused.
 - [ ] Assert on the real files: no match equals its own row's English or Kannada after `normalize`.
 - [ ] Record in `results.md` the share of each split with a first match at 0.5, 0.75 and 0.85 or higher. **Stop and ask Amit if Q is under 2,500.**
 

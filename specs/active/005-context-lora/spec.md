@@ -31,6 +31,8 @@ LoRA (start r=16, alpha=32) on attention projections, trained on examples whose 
 ## 6. Behaviour and edge cases
 An example that does not fit whole with the query in 256 tokens is dropped, never cut; the query is never cut. With no usable example the adapter is disabled, so the output equals the untuned baseline.
 
+IndicTransToolkit replaces long numbers, dates, emails and links with placeholders. The model's own spellings of a placeholder (such as `ऐ. डि. 1`) are recognised when the text is restored, for every system including the baseline. A sentence that needs a placeholder (0.9% of pairs) is always translated by the untuned model without an example, and is left out of training.
+
 ## 7. Experiment design
 - **Hypothesis:** retrieved context with the adapter beats the untuned baseline on sentences that have matches.
 - **Systems:** baseline; adapter without context; adapter with retrieved context; adapter with random context.
@@ -55,3 +57,4 @@ An example that does not fit whole with the query in 256 tokens is dropped, neve
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-24 | Approved | Amit A Sabnis |
+| 2026-12-24 | Placeholder rules added to section 6: numbers, dates and links were being lost (results.md, Task 1) | Amit A Sabnis |

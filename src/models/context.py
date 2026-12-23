@@ -5,6 +5,7 @@ Format, as trained in SPEC-001 option A:
 
 Importing this module does not load torch or a model.
 """
+import re
 from functools import lru_cache
 
 SRC_LANG = "eng_Latn"
@@ -12,6 +13,11 @@ TGT_LANG = "kan_Knda"
 SEP = "###"
 PREFIX = f"{SRC_LANG} {TGT_LANG} "
 MAX_LEN = 256
+# How the model writes the toolkit's <ID1>, in the Devanagari it decodes to. The toolkit itself
+# misses the most common form, "< ऐ. डि. 1 >" (SPEC-005 results.md).
+_PLACEHOLDER = re.compile(
+    r"[<\[]?\s*(?<!\w)(?:ID|id|I\s*\.\s*D\s*\.?|(?:ऐ|आइ|आई|अय|ई|इ)\s*\.?\s*(?:डी|डि)\s*\.?)"
+    r"\s*(\d+)\s*[>\]]?")
 
 
 @lru_cache(maxsize=None)
@@ -19,6 +25,23 @@ def _kn_normalizer():
     from indicnlp.normalize.indic_normalize import IndicNormalizerFactory
 
     return IndicNormalizerFactory().get_normalizer("kn")
+
+
+def restore_forms(decoded: str, placeholders: dict[str, str]) -> str:
+    """Rewrite each known spelling of a placeholder as <IDn>, which the toolkit then replaces.
+    Text without one of this sentence's placeholders is returned unchanged."""
+    changed = False
+
+    def fix(found: re.Match) -> str:
+        nonlocal changed
+        tag = f"<ID{int(found.group(1))}>"
+        if tag not in placeholders:
+            return found.group(0)
+        changed = True
+        return f" {tag} "
+
+    fixed = _PLACEHOLDER.sub(fix, decoded)
+    return " ".join(fixed.split()) if changed else decoded
 
 
 class ContextBuilder:
@@ -36,6 +59,14 @@ class ContextBuilder:
         """Drop queued placeholder maps, so none reaches another sentence."""
         self.processor._placeholder_entity_maps.queue.clear()
 
+    def has_placeholder(self, text: str) -> bool:
+        """True when the toolkit replaces a number, date, email or link in the text."""
+        self.clear()
+        self.processor.preprocess_batch([text], SRC_LANG, TGT_LANG)
+        found = bool(self.processor._placeholder_entity_maps.queue[-1])
+        self.clear()
+        return found
+
     def build(self, text: str, matches: list[dict]) -> tuple[str, list[dict]]:
         """The model input and the matches it contains."""
         self.clear()
@@ -45,8 +76,9 @@ class ContextBuilder:
         """As `build`, but keeps the maps already queued: for building a batch."""
         untuned = self.processor.preprocess_batch([text], SRC_LANG, TGT_LANG)[0]
         source, used = untuned, []
-        # The separator in the sentence or in an example would be ambiguous.
-        if SEP in text:
+        # The separator in the sentence or in an example would be ambiguous. A sentence with a
+        # placeholder gets no example: the adapter was trained without placeholders.
+        if SEP in text or self.processor._placeholder_entity_maps.queue[-1]:
             return source, used
         query = untuned[len(PREFIX):]
         parts = []

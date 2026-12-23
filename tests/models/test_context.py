@@ -1,7 +1,7 @@
 import pytest
 from IndicTransToolkit import IndicProcessor
 
-from src.models.context import ContextBuilder
+from src.models.context import ContextBuilder, restore_forms
 
 PREFIX = "eng_Latn kan_Knda "
 
@@ -47,11 +47,39 @@ def test_one_example_gives_the_constrained_format_in_native_script():
 
 def test_numbers_in_the_example_do_not_enter_the_placeholder_map():
     builder = make_builder()
-    built, _ = builder.build("Call 98765-43210 now.", [EXAMPLE])
-    maps = queued(builder)
-    assert len(maps) == 1
-    assert set(maps[0].values()) == {"98765-43210"}
-    assert "2500" in built
+    dated = match("It was due on 12/05/2024.", "12/05/2024 ರಂದು.")
+    built, _ = builder.build("Call me now.", [dated])
+    assert queued(builder) == [{}]
+    assert "ID1" not in built and built.count("2024") == 2
+
+
+@pytest.mark.parametrize("text", ["Call 98765-43210 now.", "Come on 12/05/2024.",
+                                  "Write to help@example.com.", "See https://www.example.com/a."])
+def test_a_sentence_with_a_placeholder_uses_no_example(text):
+    builder = make_builder()
+    assert builder.has_placeholder(text)
+    assert queued(builder) == []
+    assert builder.build(text, [EXAMPLE]) == (untuned_input(text), [])
+
+
+def test_short_numbers_need_no_placeholder():
+    assert not make_builder().has_placeholder("He bought 250 books in 1962.")
+    assert make_builder().build("He bought 250 books in 1962.", [EXAMPLE])[1] == [EXAMPLE]
+
+
+@pytest.mark.parametrize("written", ["< ऐ. डि. 1 >", "< ऐडि1 >", "< ID1 >", "' ऐ. डि. 1 '", "ID1",
+                                     "< ऐ. डि. १ >"])
+def test_every_known_way_of_writing_a_placeholder_is_recognised(written):
+    fixed = restore_forms(f"दर {written} आगिदॆ", {"<ID1>": "1,25,000"})
+    assert "<ID1>" in fixed and "ऐ" not in fixed and "१" not in fixed
+    assert fixed.startswith("दर ") and fixed.endswith(" आगिदॆ")
+
+
+@pytest.mark.parametrize("text, numbers", [("< ऐ. डि. 2 >  x", {"<ID1>": "10:30"}),
+                                           ("PAID 1  x", {"<ID1>": "10:30"}),
+                                           ("< ऐ. डि. 1 >  x", {})])
+def test_other_text_is_left_exactly_as_it_is(text, numbers):
+    assert restore_forms(text, numbers) == text
 
 
 def test_each_build_queues_exactly_one_map():

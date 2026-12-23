@@ -30,7 +30,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] Fallback when the gate says no: the untuned model (2026-12-24)
 - [x] SPEC-005 and SPEC-006: approved (2026-12-24)
 - [x] SPEC-005 and SPEC-006: plans accepted (2026-12-24): one example per sentence, train on examples scoring 0.75 or higher
-- [ ] SPEC-005: approve the placeholder fix (numbers, dates, links)
+- [x] SPEC-005: placeholder fix approved (2026-12-24)
 - [ ] Agree a smaller Review 1 scope
 - [x] Review 1 date (about 2026-12-31)
 
@@ -49,6 +49,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
+- SPEC-005 placeholder fix approved by Amit and built: sentences with long numbers, dates or links now keep them in 40 of 53 real cases (17 before) and 12 of 12 hand-written ones. These sentences (0.9%) always use the untuned model without an example. 233 tests pass.
 - SPEC-005 Task 1 done and reviewed: context builder and translation service. Without an example the output is identical to the untuned model's (50 of 50). **Finding:** long numbers, dates and links are sometimes lost, also by the untuned model, because the toolkit does not recognise how the model writes its placeholders. It concerns 0.9% of pairs and does not affect the SPEC-001 result. A fix is proposed in `specs/active/005-context-lora/results.md`.
 - SPEC-006 Task 1 done and reviewed: the gate code decides in under 0.25 ms per sentence (limit 10 ms), measured with stand-in models; 39 tests pass. It is not trained yet: that needs the SPEC-005 predictions.
 - SPEC-005 and SPEC-006 plans accepted by Amit. Task 1 of each started (context builder and translation service; gate features and `QualityGate`).

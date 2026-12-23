@@ -85,7 +85,7 @@ def test_no_matches_turns_the_adapter_off():
 
 def test_a_used_example_turns_the_adapter_on():
     service = make_service()
-    service.translate("Gate 12:34 is open.", [match()])
+    service.translate("The gate is open.", [match()])
     [(on, sources)] = service.model.calls
     assert on and "###" in sources[0]
 
@@ -100,7 +100,7 @@ def test_an_example_that_does_not_fit_turns_the_adapter_off():
 
 def test_fitting_returns_what_translate_uses_and_leaves_no_map():
     service = make_service()
-    assert service.fitting("Gate 12:34 is open.", [TOO_LONG, match()]) == [match()]
+    assert service.fitting("The gate is open.", [TOO_LONG, match()]) == [match()]
     assert queued(service) == 0
     assert "12:34" in service.translate("Gate 12:34 is open.")
     assert "56:78" in service.translate("Gate 56:78 is open.")
@@ -108,12 +108,14 @@ def test_fitting_returns_what_translate_uses_and_leaves_no_map():
 
 def test_a_mixed_batch_keeps_its_order():
     service = make_service()
-    texts = [f"Gate {10 + i}:45 is open." for i in range(7)] + ["  "]
+    # Placeholder sentences get no example, so the ones with an example carry a short number.
+    texts = [f"Gate {10 + i} is open." if i % 2 else f"Gate {10 + i}:45 is open."
+             for i in range(7)] + ["  "]
     matches = [[match()] if i % 2 else [] for i in range(8)]
     matches[3] = [TOO_LONG]
     out = service.translate_batch(texts, matches, batch_size=2)
     for i in range(7):
-        assert f"{10 + i}:45" in out[i]
+        assert (f"{10 + i}" if i % 2 else f"{10 + i}:45") in out[i]
     assert out[7] == ""
     on = [s for flag, batch in service.model.calls if flag for s in batch]
     off = [s for flag, batch in service.model.calls if not flag for s in batch]
@@ -126,6 +128,26 @@ def test_force_adapter_keeps_it_on_without_examples():
     service = make_service()
     service.translate_batch(["One.", "Two."], [[], []], force_adapter=True)
     assert [on for on, _ in service.model.calls] == [True]
+
+
+def test_a_placeholder_sentence_never_reaches_the_adapter():
+    service = make_service()
+    assert service.fitting("Gate 12:34 is open.", [match()]) == []
+    assert "12:34" in service.translate("Gate 12:34 is open.", [match()])
+    assert "12:34" in service.translate_batch(["Gate 12:34 is open."], [[]], force_adapter=True)[0]
+    assert [on for on, _ in service.model.calls] == [False, False]
+
+
+def test_the_models_own_placeholder_spelling_is_restored():
+    class Misspelling(FakeTokenizer):
+        def batch_decode(self, out, **kwargs):
+            return [s.replace("< ID1 >", "< ऐ. डि. 1 >") for s in super().batch_decode(out)]
+
+    service = make_service()
+    service.tokenizer = Misspelling()
+    out = service.translate_batch(["Gate 12:34 is open.", "Gate 56:78 is open."], [[], []])
+    assert "12:34" in out[0] and "56:78" in out[1]
+    assert not any("ಐ" in o for o in out)
 
 
 def test_after_a_failed_call_the_next_restores_its_own_numbers():
