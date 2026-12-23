@@ -119,3 +119,41 @@ Command: `train.py --option A --n 5000 --epochs 3 --lr 2e-4` (LoRA dropout 0.05)
 - Stray quotes: 16 close and 11 random outputs start with `"`, against 2 with no example. Cause: Samanantar text with CSV-style escaped quotes (`"""`, `""`); 59 training references start with them. With all `"` removed from outputs and references: close 36.52, random 35.61, none 36.71; close − random +0.92 [−0.24, +2.34]; close − none −0.19 [−1.11, +0.73]. Still not significant.
 - Signs the model can use an example: "Pain in the leg" with "Foot injury" gives the reference exactly (+38.9 sentence chrF++ over none); "These are not suicides but murders…" copies the plural structure (+18.4).
 - Confounders: (1) the quote artifact; (2) weak training signal: example score median 0.70, and only 58% of spot-checked close examples were judged useful; the LoRA gave no gain even without examples (36.39 vs 36.74); (3) 200 held-out rows cannot detect a difference of about 1 chrF++.
+
+### Corrected rerun (2026-12-24)
+
+Design fixed in the spec change log on 2026-12-10, before running; run once. Commands: `rerun.py data`, `train`, `eval`. Outputs: `spikes/001/out/rerun/`. Data 77 s, training 181 s (939 steps, loss per epoch 2.44, 2.32, 2.25, peak 7.6 GB), scoring 527 s. 539 of 5,000 training rows had no example (500 by the 10% rule, 39 did not fit whole).
+
+| chrF++ | Untuned | A, no example | A, random | A, close |
+|---|---|---|---|---|
+| All 600 | 37.55 | 36.76 | 36.02 | **37.33** |
+| First-run 200 | 36.77 | 35.68 | 35.56 | 35.85 |
+| New 400 | 37.95 | 37.33 | 36.26 | 38.12 |
+| Marked useful (29) | 39.63 | 38.30 | 39.43 | 39.01 |
+| Marked not useful (21) | 37.36 | 39.61 | 41.00 | 41.04 |
+
+| Difference, all 600 | chrF++ | 95% interval |
+|---|---|---|
+| **close − random (pass rule)** | **+1.31** | **[+0.49, +2.14]** |
+| close − no example | +0.57 | [−0.22, +1.30] |
+| close − untuned | −0.22 | [−1.15, +0.74] |
+
+**PASS: option A meets the section 7 rule.** Recomputed separately from the saved outputs: same scores and intervals; on NFC text close − random is +1.34 [+0.51, +2.16]. No training row or training example appears in the held-out set, no held-out row is its own example.
+
+What the result does and does not show:
+- The model responds to what the example says: a close one gives better output than a random one.
+- It does **not** show that examples improve translation. Close is not significantly better than no example, and no trained variant beats the untuned model.
+- The gain is uneven: on the first-run 200 rows alone close − random is +0.32 [−0.92, +1.57] (NFC), on the new 400 it is +1.89 [+0.88, +3.02].
+- The hand marks do not separate the rows where examples help (only 50 rows, too few to conclude).
+
+#### Room for a gate (exploratory, not part of the pass rule)
+
+Computed on NFC text by picking the better output per sentence with sentence chrF++. This is an upper bound no real gate reaches, and part of it is metric noise.
+
+| Choose per sentence between | Best fixed policy | Perfect choice | Room | Close better / same / worse |
+|---|---|---|---|---|
+| Close and no example, same trained model | 37.54 | 38.68 | +1.14 | 96 / 413 / 91 |
+| Close and the untuned model | 37.79 | 40.36 | +2.57 | 180 / 237 / 183 |
+
+- SPEC-006 stops early if the room is under 1 point, so the first row only just clears it.
+- LaBSE score does not predict the gain (correlation −0.04), as the spot-check also suggested.

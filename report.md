@@ -2,14 +2,17 @@
 
 Updated after every piece of progress. Newest log entry first. Spec status lives in `specs/README.md`; detailed results in each spec's `results.md`.
 
-## Current state (2026-12-10)
+## Current state (2026-12-24)
 
 | Area | State |
 |---|---|
 | Environment | Done. Python 3.11 venv, CUDA on RTX 5060, IndicTrans2 and LaBSE downloaded to `D:\hf-cache` |
-| SPEC-001 Context injection spike | In progress: Tasks 1 to 4 done (baseline chrF++ 36.74); Task 5 option A in progress |
-| SPEC-002 Data and TM | In progress: Tasks 1 to 6 done and reviewed; Task 7 (threshold sheet) next |
-| SPEC-003 to 008 | Drafts, awaiting approval |
+| SPEC-001 Context injection spike | Tasks 1 to 5 done: option A passes on the corrected rerun; decision (AC-4) awaits Amit |
+| SPEC-002 Data and TM | In progress: Tasks 1 to 6 done and reviewed; Task 7 threshold sheet ready, being marked by Amit |
+| SPEC-008 | In progress: API done with stand-in parts; web page next |
+| SPEC-004 | In progress: AC-2 to AC-4 met; real BERTScore run left |
+| SPEC-003 | In progress: retriever built; check on the real translation memory left |
+| SPEC-005 to 007 | Drafts, awaiting approval |
 | Review 1 date | About 2026-12-31 (3 weeks from 2026-12-10) |
 
 ## Waiting on the user
@@ -21,7 +24,10 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-002: IN22 access (granted 2026-12-10)
 - [x] SPEC-001: corrected option A rerun chosen
 - [x] SPEC-002: quote-cleaning rule approved
-- [ ] SPEC-002 Task 7: mark the threshold sheet (200 pairs) when it is ready
+- [ ] SPEC-002 Task 7: mark `data/checks/threshold.csv` (200 pairs, ready)
+- [ ] SPEC-001 AC-4: approve option A as the way examples reach the model
+- [ ] SPEC-006: when the gate says no, fall back to the untuned model or the trained model without an example
+- [ ] Agree a smaller Review 1 scope
 - [x] Review 1 date (about 2026-12-31)
 
 ## SPEC-001 tasks
@@ -32,11 +38,25 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | 2 Tokenization (AC-1) | Done | Native Kannada: 0.90% unknown on the source side; Devanagari 4.45%. Use native script |
 | 3 Data and examples | Done | Pool 50,000, train 5,000, 0 leaks; only 7 FLORES dev rows have a close example, so held-out switched to 200 Samanantar pairs (score 0.75 or higher) |
 | 4 Baseline (AC-2) | Done | chrF++ 36.74 on 200 held-out pairs |
-| 5 Option A (AC-3) | Run done, fails as run | close − random +0.72 [−0.75, +2.36]; data bug found (stray quotes) |
-| 6 Option B | Only if A fails | |
-| 7 Decision (AC-4) | Not started | Time box ends 2026-12-15 |
+| 5 Option A (AC-3) | Done, passes | Corrected rerun, 600 rows: close − random +1.31 [+0.49, +2.14]. Not significantly better than no example or the untuned model |
+| 6 Option B | Not needed | A passed |
+| 7 Decision (AC-4) | Waiting for Amit | Recommended: option A |
 
 ## Log
+
+### 2026-12-24
+- SPEC-001 Task 5: the corrected rerun **passes**. On 600 held-out rows close − random is +1.31 [+0.49, +2.14]; recomputed separately with the same result, no leakage found. Limits: close is not significantly better than no example (+0.57 [−0.22, +1.30]) or than the untuned model (−0.22 [−1.15, +0.74]). Room for a perfect gate: +1.14 over the best fixed policy with the trained model as fallback, +2.57 with the untuned model.
+- SPEC-006 literature review written (`specs/active/006-quality-gate/literature.md`): learned per-sentence selection already exists (He et al. 2010; Li et al. 2026), so the general idea cannot be claimed as new. No study of our exact setting was found in a limited search. The file has a safe wording for the claim.
+- SPEC-003 Tasks 1 and 2 done and reviewed: retriever with six signals and equal-weight reranking (AC-1 and AC-2 covered by tests). Task 3 needs the real translation memory. All 147 tests pass.
+- SPEC-002 NFC rule approved by Amit and built: corrects 25,544 of 330,235 pairs (7.7%); IDs and the threshold sheet are unaffected; 100 pipeline, API and evaluation tests pass.
+- SPEC-004 Tasks 1 and 2 done and reviewed: score and compare commands, 35 tests pass, and they reproduce the SPEC-001 scores exactly on the same text. Finding: 14 of 200 Samanantar references use two-character Kannada vowel signs (not NFC). Only the real BERTScore run is left for Review 1 (needs the GPU). SPEC-006 literature review started.
+- SPEC-008 Tasks 1 and 2 done and reviewed: the API runs with stand-in parts (`/health`, `/translate`, request log, fallbacks); 23 tests pass and a live check returned valid Kannada. SPEC-003 plan written, Tasks 1 and 2 started.
+- SPEC-003, 004 and 008 approved by Amit, with the review suggestions written into each spec. Plans written for 004 and 008; their first tasks started (CPU only). Next: 003 and the SPEC-006 literature review.
+- SPEC-002 Task 7: the light build finished without a crash (GPU 3.5 GB). 330,235 Review 1 pairs scored; 295,560 (89.5%) at 0.75 or higher, 270,244 at 0.80. By source at 0.75: wiki 97.6%, samanantar 91.7%, massive 87.7%, ilci 82.0%, daily 77.3%. Threshold sheet ready for marking: `data/checks/threshold.csv` (200 pairs). Fixed a FLORES archive path bug that stopped the last step; 40 tests pass.
+- SPEC-001: corrected option A rerun started (design fixed in the change log on 2026-12-10).
+- Blocker: the SPEC-002 Task 7 build never finished, so there is no threshold sheet. The laptop rebooted unexpectedly twice on 2026-12-10 (one logged blue screen, code 0x20001, HYPERVISOR_ERROR); no unexpected reboot logged since.
+- Added `python -m src.data.build --light`: GPU batch 32 instead of 256, a 2 s rest every 5,000 pairs, progress saved so a crash loses at most one chunk. 38 tests pass. Not yet run on real data.
+- SPEC-001 passed its time box (2026-12-15) with the option A rerun not started. Review 1 is about a week away.
 
 ### 2026-12-21
 - Environment check (Smart App Control restrictions lifted by Amit): every package in `requirements.txt` imports, torch 2.11.0+cu128 sees the RTX 5060, `pip check` clean, 38 tests pass. Caches moved to D: via user env vars: `HF_HOME=D:\hf-cache`, `PIP_CACHE_DIR=D:\pip-cache` (3.4 GB moved from C:), `TORCH_HOME=D:\torch-cache`, `NLTK_DATA=D:\nltk_data`, npm cache `D:\npm-cache`. Downloaded NLTK wordnet/omw-1.4/punkt (METEOR needed wordnet; it was missing).

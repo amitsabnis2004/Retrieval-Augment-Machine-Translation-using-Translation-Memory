@@ -98,8 +98,8 @@
 - [x] Decode three training inputs and paste them into `results.md`.
 - [x] `ramt-solver` reviews inputs and labels before training.
 - [x] Overfit 32 rows. Pass: chrF++ on those 32 with close examples ≥ 90. Fail: option A is rejected.
-- [ ] Train on 5,000 rows. Time the first 200 steps and report the estimate.
-- [ ] Score held-out with close, random (shuffled, seed 42) and no example. Record under `AC-3` with `bootstrap_diff(close, random)`.
+- [x] Train on 5,000 rows. Time the first 200 steps and report the estimate.
+- [x] Score held-out with close, random (shuffled, seed 42) and no example. Record under `AC-3` with `bootstrap_diff(close, random)`.
 
 ### Task 6: Option B, decoder prefix (only if A is rejected)
 
