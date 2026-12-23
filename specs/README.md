@@ -12,8 +12,8 @@ Novelty: a **learned quality gate** that decides, per sentence, whether retrieve
 | [002 Data and translation memory](active/002-data-translation-memory/spec.md) | in-progress | Niranjan | none | Splits, TM database, FAISS index |
 | [003 Hybrid retrieval and reranking](active/003-hybrid-retrieval-rerank/spec.md) | in-progress | Gautam | 002 | Ranked candidates with signals |
 | [004 Evaluation harness](active/004-evaluation-harness/spec.md) | in-progress | Sujit | 002 | Scores, significance, challenge sets |
-| [005 Context-aware LoRA](active/005-context-lora/spec.md) | approved | Amit | 001, 002, 003, 004 | Model that uses examples |
-| [006 Learned quality gate](active/006-quality-gate/spec.md) | approved | Amit | 003, 004, 005 | Use-or-skip decision and adaptive top-k |
+| [005 Context-aware LoRA](active/005-context-lora/spec.md) | in-progress | Amit | 001, 002, 003, 004 | Model that uses examples |
+| [006 Learned quality gate](active/006-quality-gate/spec.md) | in-progress | Amit | 003, 004, 005 | Use-or-skip decision and adaptive top-k |
 | [007 Correction feedback loop](active/007-feedback-loop/spec.md) | draft | Sujit | 002, 008 | Approved corrections enter the TM |
 | [008 API and web interface](active/008-api-web-ui/spec.md) | in-progress | Sujit | 003, 005 | FastAPI service and Next.js UI |
 

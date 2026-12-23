@@ -2,7 +2,7 @@
 id: SPEC-006
 title: Learned quality gate and adaptive top-k
 type: experiment
-status: approved
+status: in-progress
 owner: Amit A Sabnis
 depends_on: [SPEC-003, SPEC-004, SPEC-005]
 created: 2026-12-07

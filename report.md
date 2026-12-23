@@ -12,7 +12,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | SPEC-008 | In progress: API and web page done with stand-in parts; the real model and retriever plug in later (Task 4) |
 | SPEC-004 | In progress: AC-2 to AC-4 met; real BERTScore run left |
 | SPEC-003 | In progress: retriever built; check on the real translation memory left |
-| SPEC-005, 006 | Approved; plans written, awaiting Amit's review |
+| SPEC-005, 006 | In progress: plans accepted, Task 1 of each being built |
 | SPEC-007 | Draft (Review 2) |
 | Review 1 date | About 2026-12-31 (3 weeks from 2026-12-10) |
 
@@ -29,7 +29,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-001 AC-4: option A approved (2026-12-24)
 - [x] Fallback when the gate says no: the untuned model (2026-12-24)
 - [x] SPEC-005 and SPEC-006: approved (2026-12-24)
-- [ ] SPEC-005 and SPEC-006: review the plans
+- [x] SPEC-005 and SPEC-006: plans accepted (2026-12-24): one example per sentence, train on examples scoring 0.75 or higher
 - [ ] Agree a smaller Review 1 scope
 - [x] Review 1 date (about 2026-12-31)
 
@@ -48,6 +48,8 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
+- SPEC-006 Task 1 done and reviewed: the gate code decides in under 0.25 ms per sentence (limit 10 ms), measured with stand-in models; 39 tests pass. It is not trained yet: that needs the SPEC-005 predictions.
+- SPEC-005 and SPEC-006 plans accepted by Amit. Task 1 of each started (context builder and translation service; gate features and `QualityGate`).
 - SPEC-005 and SPEC-006 approved by Amit; Review 1 plans written, awaiting review. Measured on 3,000 pairs: one example fits the 256-token limit 98% of the time, two 80%, three 46%. The Review 1 plans therefore use one example per sentence and move adaptive top-k to Review 2.
 - SPEC-008 Task 3 done and reviewed: the web page works against the API with stand-in parts and shows whether examples were used, skipped or not found. Checked in Edge at laptop and phone width; 30 API tests pass. The Kannada shown is still placeholder text.
 - SPEC-001 **done** and archived. Amit approved option A, and the untuned model (adapter off) as the fallback when no example is used. The SPEC-005 and SPEC-006 drafts now say the same, and SPEC-006 section 3 carries the literature findings. Both are still drafts awaiting approval.

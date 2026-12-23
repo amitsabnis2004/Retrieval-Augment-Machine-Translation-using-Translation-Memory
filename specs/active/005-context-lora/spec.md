@@ -2,7 +2,7 @@
 id: SPEC-005
 title: Context-aware LoRA adapter
 type: experiment
-status: approved
+status: in-progress
 owner: Amit A Sabnis
 depends_on: [SPEC-001, SPEC-002, SPEC-003, SPEC-004]
 created: 2026-12-07

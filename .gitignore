@@ -50,3 +50,9 @@ node_modules/
 .env*.local
 frontend/next-env.d.ts
 *.tsbuildinfo
+
+# Training runs, predictions, gate files
+runs/*/adapter/
+data/predictions/
+data/gate/
+*.joblib

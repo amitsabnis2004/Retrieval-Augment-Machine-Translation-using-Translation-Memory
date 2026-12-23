@@ -22,6 +22,7 @@ description: Use when building, testing, debugging or code-reviewing RAMT applic
 | `TranslationMemoryRepository`, index build | `src/tm_indexer/` |
 | `SemanticRetriever` | `src/retriever/` |
 | `ContextBuilder`, `TranslationService`, `OutputPostprocessor` | `src/models/` |
+| `QualityGate` | `src/gate/` |
 | `EvaluationService` | `src/evaluation/` |
 | `TranslationController` (FastAPI) | `src/app/` |
 | Next.js frontend | `frontend/` |

@@ -55,8 +55,8 @@
 - `QualityGate(model, threshold: float)` with `decide(text, matches) -> GateDecision`: no matches gives `GateDecision(False, None, [])` without calling the model; otherwise the probability, and the first match selected if it is at or above the threshold.
 - `QualityGate.save(folder: Path, meta: dict)` and `load_gate(folder: Path, adapter_run: str) -> QualityGate | ThresholdGate`, using `gate.joblib` and `gate.json` (`adapter_run`, `features`, `margin`, `threshold`, `model`, `gate_dev_chrfpp`). The missing-file fallback is `ThresholdGate(0.75, 1)`.
 
-- [ ] Tests: feature order and values on a hand-made match list; one match; each Review Focus line of this task; a probability exactly at the threshold is accepted; save then load gives the same probabilities.
-- [ ] AC-4 benchmark: 1,000 `decide` calls on CPU after a warm-up; record median and 95th percentile. Pass: 95th percentile ≤ 10 ms.
+- [x] Tests: feature order and values on a hand-made match list; one match; each Review Focus line of this task; a probability exactly at the threshold is accepted; save then load gives the same probabilities.
+- [x] AC-4 benchmark: 1,000 `decide` calls on CPU after a warm-up; record median and 95th percentile. Pass: 95th percentile ≤ 10 ms.
 
 ### Task 2: Labels and room for a gate (AC-2)
 
