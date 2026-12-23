@@ -2,7 +2,7 @@
 id: SPEC-004
 title: Evaluation harness and challenge sets
 type: component
-status: draft
+status: in-progress
 owner: Sujit Lakshman B
 depends_on: [SPEC-002]
 created: 2026-12-07
@@ -24,13 +24,13 @@ Score saved output files, independent of any model, so runs can be re-scored wit
 ## 5. Interfaces
 | Direction | Name | Format | Produced / consumed by |
 |---|---|---|---|
-| In | Predictions JSONL | `id, source_text, reference, output, matches, accepted` | 005, 006 |
+| In | Predictions JSONL | `id: str, source_text: str, reference: str, output: str, matches: list, accepted: bool` (`accepted` is true when at least one example was used) | 005, 006 |
 | Out | `results/<date>-<name>/summary.json` | Metrics, config, run ID, code commit | Report |
 | Out | `results/<date>-<name>/sentences.jsonl` | Input fields plus sentence chrF++ | 006 labels |
 | Out | `data/challenge/<set>.jsonl` plus a note | Same fields as test splits | 005, 006 |
 
 ## 6. Behaviour and edge cases
-Missing or duplicate IDs stop the run. Empty output scores zero and is counted. All text is NFC normalized the same way for every system.
+Missing or duplicate IDs stop the run. Empty output scores zero and is counted. All text is NFC normalized the same way for every system. A sentence is **matched** when `accepted` is true. BERTScore uses `bert-base-multilingual-cased` and may be skipped (reported as null, never as 0).
 
 ## 8. Acceptance criteria
 | ID | Criterion | How to check |
@@ -45,8 +45,9 @@ Missing or duplicate IDs stop the run. Empty output scores zero and is counted. 
 ## 9. Constraints, risks, open questions
 - METEOR has little Kannada support; report it but rest no claim on it.
 - Who are the Kannada raters, and how many sentences can they rate?
-- IN22 and FLORES-200 download terms need checking.
+- IN22 access granted 2026-12-10; FLORES-200 is CC-BY-SA-4.0. Corpus text is not committed.
 
 ## Change log
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-24 | Approved, with: matched = at least one accepted example; BERTScore model named; `accepted` typed as bool | Amit A Sabnis |
