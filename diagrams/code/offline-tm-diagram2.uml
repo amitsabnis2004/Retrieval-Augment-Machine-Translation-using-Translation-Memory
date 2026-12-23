@@ -6,12 +6,20 @@ start
 
 :Load bilingual parallel corpus;
 note right
-Candidate sources from the project plan:
-Samanantar, BPCC, FLORES-200
+Human-translated BPCC-H: ILCI, Wiki, Daily.
+Samanantar and BPCC MASSIVE were dropped
+after a hand check (SPEC-002).
+FLORES-200 and IN22 are kept for evaluation.
 end note
 
 :Clean text and normalize Unicode;
-:Remove duplicate and invalid pairs;
+:Remove invalid pairs;
+:Drop misaligned pairs
+(LaBSE score of English and Kannada below 0.75);
+:Remove duplicates and any sentence
+found in FLORES-200 or IN22;
+:Split into TM, training, gate,
+validation and test sets;
 :Assign record IDs and domain metadata;
 
 :Store source-target pairs
