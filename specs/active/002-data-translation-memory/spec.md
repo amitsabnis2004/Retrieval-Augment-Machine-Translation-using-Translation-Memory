@@ -36,7 +36,15 @@ SPEC-001 findings that shape this spec:
 
 **Pipeline:** load → clean (filters in section 6) → alignment filter → deduplicate → remove anything in FLORES-200 or IN22 → split → TM database → LaBSE vectors → FAISS index → manifest.
 
-**Alignment filter:** cosine of LaBSE vectors of the English and the Kannada side (both normalized). Pairs below the threshold are dropped. Starting thresholds: 0.75 for TM and training splits, 0.80 for `val` and `test`. The thresholds are fixed in the plan from a hand check of 100 pairs per side of the threshold; a change is recorded in the change log.
+**Alignment filter:** cosine of LaBSE vectors of the English and the Kannada side (both normalized). Pairs below the cutoff of their source are dropped; `val` and `test` also need at least 0.80. A single cutoff of 0.75 failed the hand check (results.md, Task 7), so the cutoff is set per source:
+
+| Source | Cutoff |
+|---|---|
+| `bpcc_ilci`, `bpcc_wiki`, `bpcc_daily` | 0.75 |
+| `samanantar` | 0.85 if both its groups in the second hand check pass; 0.90 if only the group from 0.90 passes; otherwise not used |
+| `bpcc_massive` | 0.75 if its group passes; otherwise not used |
+
+The second hand check is `data/checks/recheck.csv`: Samanantar 0.85 to 0.90 (40 pairs), Samanantar from 0.90 (40), MASSIVE from 0.75 (20). A group passes if at most 5% is wrong: at most 2 of 40, or 1 of 20. This was fixed before marking. The build refuses to run while a cutoff is undecided.
 
 **Splits:** one random split (seed 42) of the cleaned pool, stratified by `corpus_source`, so every split holds the same mix of sources. `val` and `test` are the **in-domain** sets; FLORES-200 and IN22 are the out-of-domain sets in SPEC-004.
 
@@ -56,14 +64,14 @@ Command: `python -m src.data.build --scale review1|review2`.
 
 | Split | `review1` | `review2` |
 |---|---|---|
-| TM | 50,000 | 500,000 |
+| TM | 90,000 | 500,000 |
 | train | 10,000 | 100,000 |
 | gate_train | 5,000 | 5,000 |
 | gate_dev | 1,000 | 1,000 |
 | val | 2,000 | 2,000 |
 | test | 2,000 | 2,000 |
 
-All splits and the TM are disjoint. If a source runs out, the manifest records the shortfall; sizes are not met by relaxing filters.
+Samanantar rows read: the first 210,000 for `review1` and 1,860,000 for `review2`. All splits and the TM are disjoint. If a source runs out, the manifest records the shortfall; sizes are not met by relaxing filters.
 
 ## 6. Behaviour and edge cases
 - **Empty:** drop a pair if either side is empty after stripping.
@@ -103,3 +111,4 @@ Not an experiment. Threshold choice is covered by AC-5.
 | 2026-12-10 | Approved | Amit A Sabnis |
 | 2026-12-10 | Quote rule added (Samanantar CSV-escaped quotes found in SPEC-001: they made the model emit stray quotes); Review 2 encoding estimate corrected | Amit A Sabnis |
 | 2026-12-24 | Unicode rule added: text is stored in NFC. Two-character vowel signs look the same but lower chrF++ (found while checking SPEC-004) | Amit A Sabnis |
+| 2026-12-24 | The 0.75 threshold failed the hand check (19 of 100 wrong). Cutoffs per source with a second hand check and pass limits fixed beforehand; Review 1 TM 50,000 to 90,000 pairs, so more sentences find a close example; Samanantar rows read stay at 210,000 | Amit A Sabnis |

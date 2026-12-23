@@ -12,20 +12,26 @@ SOURCES = {
     "bpcc_massive": {"licence": "CC0", "url": "https://huggingface.co/datasets/ai4bharat/BPCC"},
 }
 
-# align / align_strict: alignment cut for TM and training rows / for val and test rows.
+UNDECIDED = "undecided"
+# Lowest LaBSE score per corpus_source; None drops the source. Samanantar and MASSIVE wait for the
+# marks on data/checks/recheck.csv (SPEC-002 section 4).
+ALIGN = {"default": 0.75, "samanantar": UNDECIDED, "bpcc_massive": UNDECIDED}
+
+# align / align_strict: cut per source for all rows / extra cut for val and test rows.
+# samanantar: rows read from the start of the stream, 0 for none.
 # The fixture uses -1.0 (cosine floor) because FakeEncoder vectors of a real pair are unrelated.
 SCALES = {
     "fixture": {
         "sizes": {"tm": 400, "train": 150, "gate_train": 60, "gate_dev": 30, "val": 40, "test": 40},
-        "align": -1.0, "align_strict": -1.0, "root": FIXTURE_ROOT, "bpcc_parts": ("daily",),
-        "samanantar": False,
+        "align": {"default": -1.0}, "align_strict": -1.0, "root": FIXTURE_ROOT, "bpcc_parts": ("daily",),
+        "samanantar": 0,
     },
     "review1": {
-        "sizes": {"tm": 50_000, "train": 10_000, "gate_train": 5_000, "gate_dev": 1_000, "val": 2_000, "test": 2_000},
-        "align": 0.75, "align_strict": 0.80, "root": None, "bpcc_parts": BPCC_PARTS, "samanantar": True,
+        "sizes": {"tm": 90_000, "train": 10_000, "gate_train": 5_000, "gate_dev": 1_000, "val": 2_000, "test": 2_000},
+        "align": ALIGN, "align_strict": 0.80, "root": None, "bpcc_parts": BPCC_PARTS, "samanantar": 210_000,
     },
     "review2": {
         "sizes": {"tm": 500_000, "train": 100_000, "gate_train": 5_000, "gate_dev": 1_000, "val": 2_000, "test": 2_000},
-        "align": 0.75, "align_strict": 0.80, "root": None, "bpcc_parts": BPCC_PARTS, "samanantar": True,
+        "align": ALIGN, "align_strict": 0.80, "root": None, "bpcc_parts": BPCC_PARTS, "samanantar": 1_860_000,
     },
 }

@@ -51,7 +51,7 @@ SPEC-005 needs at least 2,500 of its 10,000 training sentences (25%) to have a c
 
 `python -m src.data.check_sheets --scale review1 --recheck` wrote `data/checks/recheck.csv`: 100 new pairs, namely 40 Samanantar at 0.85 to 0.90, 40 Samanantar at 0.90 or higher, 20 MASSIVE at 0.75 or higher.
 
-**Proposed rule, awaiting Amit, to be fixed before marking:** a group is kept if at most 5% of it is wrong (at most 2 of 40, or 1 of 20).
+**Rule, approved by Amit on 2026-12-24 before marking:** a group is kept if at most 5% of it is wrong (at most 2 of 40, or 1 of 20).
 - ILCI, Wiki and Daily keep 0.75.
 - Samanantar is used from 0.85 if both its groups pass, from 0.90 if only the higher one passes, and not at all otherwise.
 - MASSIVE is used from 0.75 if it passes, otherwise dropped.

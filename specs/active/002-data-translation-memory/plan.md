@@ -19,7 +19,7 @@
 - `id` = `str(uuid.uuid5(uuid.NAMESPACE_URL, f"ramt:{normalize(source_text)}"))`, so rebuilds give the same IDs.
 - Filters: Kannada letters (U+0C80 to U+0CFF) ≥ 90% of the Kannada side's letters; no Kannada letter on the English side; character ratio Kannada / English in [0.5, 3.0].
 - Alignment thresholds start at 0.75 (TM and training splits) and 0.80 (`val`, `test`); Task 7 fixes them.
-- Sizes (`review1` / `review2`): TM 50,000 / 500,000; train 10,000 / 100,000; gate_train 5,000; gate_dev 1,000; val 2,000; test 2,000.
+- Sizes (`review1` / `review2`): TM 90,000 / 500,000; train 10,000 / 100,000; gate_train 5,000; gate_dev 1,000; val 2,000; test 2,000.
 - `domain` = `general` for every row.
 - Do not commit; the user decides when.
 
@@ -126,8 +126,9 @@ Manifest: `scale`, `seed`, `created_at`, sources with licence and URL, counts af
 
 **Produces:** `python -m src.data.check_sheets --scale review1` writes `data/checks/threshold.csv` (100 pairs with score 0.65 to 0.75 and 100 with 0.75 to 0.85, shuffled, no score column) and, after the build, `data/checks/ac5_tm.csv` and `data/checks/ac5_test.csv` (100 random pairs each); columns `id, source_text, target_text, aligned`. `--count <file>` prints aligned counts (by band for the threshold sheet).
 
-- [ ] Generate the threshold sheet from the cleaned pool of a `review1` build without splits (`build(..., stop_after="align")`).
-- [ ] **User step:** mark `aligned` 1 or 0 (1 = the Kannada translates the English, even loosely). Keep 0.75 if at most 5 of the 100 above-0.75 pairs are 0; otherwise raise to 0.80 and recheck with a new sheet. Record the counts and the threshold in `results.md` and the spec change log.
+- [x] Generate the threshold sheet from the cleaned pool of a `review1` build without splits (`build(..., stop_after="align")`).
+- [x] **User step:** mark `aligned` 1 or 0 (1 = the Kannada translates the English, even loosely). Keep 0.75 if at most 5 of the 100 above-0.75 pairs are 0; otherwise raise to 0.80 and recheck with a new sheet. Record the counts and the threshold in `results.md` and the spec change log. (2026-12-24: failed, 19 of 100; replaced by the step below.)
+- [ ] **User step:** mark `data/checks/recheck.csv` (100 pairs). Set the Samanantar and MASSIVE cutoffs in `src/data/scales.py` by the rule in spec section 4.
 
 ### Task 8: Real build and results
 

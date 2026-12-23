@@ -26,7 +26,8 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-001: corrected option A rerun chosen
 - [x] SPEC-002: quote-cleaning rule approved
 - [x] SPEC-002 Task 7: `data/checks/threshold.csv` marked (2026-12-24): 0.75 fails
-- [ ] SPEC-002: approve a cutoff per source, then mark `data/checks/recheck.csv` (100 pairs)
+- [x] SPEC-002: cutoff per source and a 90,000-pair TM approved (2026-12-24)
+- [ ] SPEC-002: mark `data/checks/recheck.csv` (100 pairs, ready)
 - [x] SPEC-001 AC-4: option A approved (2026-12-24)
 - [x] Fallback when the gate says no: the untuned model (2026-12-24)
 - [x] SPEC-005 and SPEC-006: approved (2026-12-24)
@@ -50,6 +51,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
+- SPEC-002: Amit approved a cutoff per source and a 90,000-pair TM for Review 1. Built and tested; the build refuses to run until the Samanantar and MASSIVE cutoffs are decided from `data/checks/recheck.csv`.
 - SPEC-002 Task 7: Amit marked the threshold sheet and **0.75 fails**: 19 of 100 pairs above it are wrong (limit 5). Raising it to 0.80 will not help, because Samanantar was already filtered with the same score; 24% of its marked pairs are wrong, against 4% for the human-translated ILCI, Wiki and Daily. A 100-pair follow-up sheet by source is ready. Details: `specs/active/002-data-translation-memory/results.md`.
 - SPEC-005 Tasks 2 to 4 and SPEC-006 Tasks 2 and 3: all code done and reviewed, tested on made-up data. A short GPU check of the training code used 3.8 GB, against 7.6 GB in SPEC-001. No real results yet.
 - SPEC-005 Tasks 2 to 4 and SPEC-006 Tasks 2 and 3: code started on made-up data while Amit marks the threshold sheet. The real runs need the SPEC-002 build.

@@ -70,12 +70,21 @@ def _versions() -> dict[str, str]:
     return out
 
 
-def _load(cfg: dict, total: int, stats: dict) -> list[dict]:
+def _load(cfg: dict, stats: dict) -> list[dict]:
     root = cfg["root"]
     streams = [load_bpcc(p, root, stats) for p in cfg["bpcc_parts"]]
     if cfg["samanantar"]:
-        streams.append(load_samanantar(3 * total, root))
+        streams.append(load_samanantar(cfg["samanantar"], root))
     return list(chain(*streams))
+
+
+def apply_cutoffs(rows: list[dict], align: dict) -> list[dict]:
+    """Rows at or above the cutoff of their corpus_source; a source with cutoff None is dropped."""
+    def cutoff(source: str) -> float | None:
+        return align.get(source, align["default"])
+
+    return [r for r in rows if cutoff(r["corpus_source"]) is not None
+            and r["align_score"] >= cutoff(r["corpus_source"])]
 
 
 # --light: smaller GPU batches, short rests, and saved progress so a crash loses at most one chunk.
@@ -86,12 +95,16 @@ def build(scale: str, out: Path, encoder=None, stop_after: str | None = None, li
     cfg = scales_mod.SCALES[scale]
     out = Path(out)
     sizes = cfg["sizes"]
+    undecided = [s for s, v in cfg["align"].items() if v == scales_mod.UNDECIDED]
+    if undecided and stop_after != "align":
+        raise ValueError(f"No alignment cutoff decided for: {', '.join(undecided)} (SPEC-002 section 4). "
+                         "Set it in src/data/scales.py after the hand check.")
     stats: dict = {}
     rejected: dict[str, int] = {}
     rejected_by_source: dict[str, dict[str, int]] = {}
     counts: dict[str, dict] = {}
 
-    rows = _load(cfg, sum(sizes.values()), stats)
+    rows = _load(cfg, stats)
     counts["loaded"] = _counts(rows)
 
     kept, nfc_changed = [], 0
@@ -129,7 +142,7 @@ def build(scale: str, out: Path, encoder=None, stop_after: str | None = None, li
         _write_jsonl(out / "processed" / "pool_scored.jsonl", pool)
         return manifest
 
-    pool = [r for r in pool if r["align_score"] >= cfg["align"]]
+    pool = apply_cutoffs(pool, cfg["align"])
     counts["after_align"] = _counts(pool)
     pool = dedupe(pool, stats)
     manifest["dropped"]["dedupe"] = stats["dedupe_dropped"]

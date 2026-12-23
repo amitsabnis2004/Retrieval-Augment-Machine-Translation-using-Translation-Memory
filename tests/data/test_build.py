@@ -5,7 +5,7 @@ import sqlite3
 import pytest
 
 from src.data import scales
-from src.data.build import build
+from src.data.build import _load, apply_cutoffs, build
 from src.data.sources import load_eval_texts
 from src.data.text import normalize
 from src.tm_indexer.index import load_index
@@ -146,3 +146,40 @@ def test_outputs_are_nfc(tmp_path):
     for f in (tmp_path / "processed").glob("*.jsonl"):
         text = f.read_text(encoding="utf-8")
         assert unicodedata.is_normalized("NFC", text), f.name
+
+
+def _with_align(monkeypatch, align):
+    monkeypatch.setitem(scales.SCALES, "fixture_align", dict(scales.SCALES["fixture"], align=align))
+
+
+def test_each_source_has_its_own_cutoff():
+    rows = [{"corpus_source": s, "align_score": a} for s in ("a", "b", "c") for a in (0.75, 0.85, 0.9)]
+    kept = apply_cutoffs(rows, {"default": 0.75, "b": 0.85, "c": None})
+    assert [(r["corpus_source"], r["align_score"]) for r in kept] == [
+        ("a", 0.75), ("a", 0.85), ("a", 0.9), ("b", 0.85), ("b", 0.9)]
+
+
+def test_build_uses_the_cutoffs_and_records_them(tmp_path, monkeypatch):
+    align = {"default": -1.0, "bpcc_daily": 0.0}
+    _with_align(monkeypatch, align)
+    m = build("fixture_align", tmp_path, encoder=FakeEncoder())
+    rows = [r for s in SPLITS for r in read_jsonl(tmp_path / "processed" / f"{s}.jsonl")]
+    assert rows and all(r["align_score"] >= 0.0 for r in rows)
+    assert m["counts"]["after_align"]["all"] < m["counts"]["after_reject"]["all"]
+    assert m["thresholds"]["align"] == align
+
+
+def test_build_refuses_an_undecided_cutoff_before_loading(tmp_path, monkeypatch):
+    _with_align(monkeypatch, {"default": -1.0, "bpcc_daily": scales.UNDECIDED})
+    with pytest.raises(ValueError, match="bpcc_daily"):
+        build("fixture_align", tmp_path, encoder=FakeEncoder())
+    assert not any(tmp_path.iterdir())
+    build("fixture_align", tmp_path, encoder=FakeEncoder(), stop_after="align")  # needs no cutoff
+
+
+def test_review1_reads_the_same_samanantar_rows_whatever_the_tm_size(monkeypatch):
+    asked = []
+    monkeypatch.setattr("src.data.build.load_bpcc", lambda *a: [])
+    monkeypatch.setattr("src.data.build.load_samanantar", lambda n, root: asked.append(n) or [])
+    _load(scales.SCALES["review1"], {})
+    assert asked == [210_000]
