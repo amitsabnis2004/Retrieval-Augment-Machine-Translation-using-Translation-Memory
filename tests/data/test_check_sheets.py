@@ -1,8 +1,11 @@
 import csv
 import json
 
+import pytest
+
 from src.data.build import build
-from src.data.check_sheets import count_sheet, make_ac5_sheets, make_threshold_sheet
+from src.data.check_sheets import (count_sheet, make_ac5_sheets, make_recheck_sheet,
+                                   make_threshold_sheet)
 from tests.fakes import FakeEncoder
 
 WIDE = {"low": (-1.0, 0.0), "high": (0.0, 1.0)}
@@ -55,3 +58,33 @@ def test_ac5_sheets(tmp_path):
     assert {r["id"] for r in read(tmp_path / "checks" / "ac5_test.csv")} <= test_ids
     assert len(read(tmp_path / "checks" / "ac5_tm.csv")) == 15
     assert count_sheet(tmp_path / "checks" / "ac5_tm.csv")["overall"]["blank"] == 15
+
+
+def _scored(source, score, i):
+    return {"id": f"{source}-{i}", "source_text": f"Sentence number {i} from {source}.",
+            "target_text": "ಇದು ಒಂದು ಪರೀಕ್ಷೆಯ ವಾಕ್ಯ ಆಗಿದೆ.", "corpus_source": source, "align_score": score}
+
+
+def test_recheck_sheet_samples_by_source_and_score_and_counts_per_group(tmp_path):
+    rows = [_scored("samanantar", 0.80 + 0.01 * i, i) for i in range(20)]
+    rows += [_scored("bpcc_massive", 0.70 + 0.01 * i, i) for i in range(20)]
+    (tmp_path / "processed").mkdir()
+    (tmp_path / "processed" / "pool_scored.jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    groups = {"sam": ("samanantar", 0.85, 0.90, 3), "massive": ("bpcc_massive", 0.75, 1.01, 4)}
+    make_recheck_sheet("fixture", tmp_path, groups)
+    key = json.loads((tmp_path / "checks" / "recheck_key.json").read_text(encoding="utf-8"))
+    assert all(i.startswith("samanantar") and 0.85 <= k["score"] < 0.90
+               for i, k in key.items() if k["band"] == "sam")
+    counts = count_sheet(tmp_path / "checks" / "recheck.csv")
+    assert (counts["sam"]["blank"], counts["massive"]["blank"]) == (3, 4)
+
+
+def test_a_sheet_is_never_overwritten(tmp_path):
+    build("fixture", tmp_path, encoder=FakeEncoder(), stop_after="align")
+    make_threshold_sheet("fixture", tmp_path, bands=WIDE, n=10)
+    sheet = tmp_path / "checks" / "threshold.csv"
+    sheet.write_text("marked", encoding="utf-8")
+    with pytest.raises(FileExistsError, match="marks"):
+        make_threshold_sheet("fixture", tmp_path, bands=WIDE, n=10)
+    assert sheet.read_text(encoding="utf-8") == "marked"

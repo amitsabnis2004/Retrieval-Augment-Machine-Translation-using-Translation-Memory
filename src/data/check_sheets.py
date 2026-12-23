@@ -2,6 +2,7 @@
 
     python -m src.data.check_sheets --scale review1            # threshold sheet from data/processed/pool_scored.jsonl
     python -m src.data.check_sheets --scale review1 --ac5      # TM and test sheets, after the full build
+    python -m src.data.check_sheets --scale review1 --recheck  # second sheet, by source and score
     python -m src.data.check_sheets --count data/checks/threshold.csv
 """
 import argparse
@@ -12,12 +13,18 @@ import sqlite3
 from pathlib import Path
 
 from src.data.split import dedupe, remove_leaks
+from src.data.text import clean_text, reject_reason
 from src.data import scales as scales_mod
 
 SEED = 42
 COLUMNS = ["id", "source_text", "target_text", "aligned"]
 BANDS = {"low": (0.65, 0.75), "high": (0.75, 0.85)}  # low is [lo, hi), high is [lo, hi]
 N = 100
+# Second sheet: name -> (corpus_source, lowest score, score below, pairs). Samanantar was mined with
+# LaBSE >= 0.80, so our score cannot tell its good and bad pairs apart near that value.
+RECHECK = {"samanantar_85_90": ("samanantar", 0.85, 0.90, 40),
+           "samanantar_90_up": ("samanantar", 0.90, 1.01, 40),
+           "massive_75_up": ("bpcc_massive", 0.75, 1.01, 20)}
 
 
 def _read_jsonl(path: Path) -> list[dict]:
@@ -25,6 +32,8 @@ def _read_jsonl(path: Path) -> list[dict]:
 
 
 def _write_sheet(path: Path, rows: list[dict]) -> None:
+    if path.exists():
+        raise FileExistsError(f"{path} exists and may hold marks; move it away first")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
@@ -60,6 +69,33 @@ def make_threshold_sheet(scale: str, out: Path, bands: dict | None = None, n: in
     return {"available": {b: len(v) for b, v in avail.items()}, "sampled": {b: sum(1 for k in key.values() if k["band"] == b) for b in avail}}
 
 
+def make_recheck_sheet(scale: str, out: Path, groups: dict | None = None) -> dict:
+    """checks/recheck.csv and its private key. Text is cleaned as in the build."""
+    out = Path(out)
+    sheet = out / "checks" / "recheck.csv"
+    pool = []
+    for r in _read_jsonl(out / "processed" / "pool_scored.jsonl"):
+        r = {**r, "source_text": clean_text(r["source_text"]), "target_text": clean_text(r["target_text"])}
+        if reject_reason(r["source_text"], r["target_text"]) is None:
+            pool.append(r)
+    stats: dict = {}
+    pool = remove_leaks(dedupe(pool, stats), scales_mod_banned(scales_mod.SCALES[scale]), stats)
+    rng = random.Random(SEED)
+    picked, key, available = [], {}, {}
+    for name, (source, low, high, n) in (groups or RECHECK).items():
+        cand = sorted((r for r in pool if r["corpus_source"] == source and low <= r["align_score"] < high),
+                      key=lambda r: r["id"])
+        available[name] = len(cand)
+        for r in rng.sample(cand, min(n, len(cand))):
+            key[r["id"]] = {"band": name, "score": r["align_score"]}
+            picked.append(r)
+    rng.shuffle(picked)
+    _write_sheet(sheet, picked)
+    (out / "checks" / "recheck_key.json").write_text(
+        json.dumps(key, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return {"available": available, "sampled": len(picked)}
+
+
 def scales_mod_banned(cfg: dict) -> set[str]:
     from src.data.sources import load_eval_texts
     return load_eval_texts(cfg["root"])
@@ -82,11 +118,13 @@ def make_ac5_sheets(out: Path, n: int = N) -> dict:
 
 
 def count_sheet(csv_path: Path) -> dict:
-    """Aligned yes/no/blank, per band when a sibling threshold_key.json covers the ids, plus overall."""
+    """Aligned yes/no/blank, per band when <sheet>_key.json beside it covers the ids, plus overall."""
     csv_path = Path(csv_path)
     with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
-    keyp = csv_path.parent / "threshold_key.json"
+    keyp = csv_path.with_name(f"{csv_path.stem}_key.json")
+    if not keyp.exists():  # a renamed copy of the threshold sheet
+        keyp = csv_path.with_name("threshold_key.json")
     key = json.loads(keyp.read_text(encoding="utf-8")) if keyp.exists() else {}
 
     def tally(rs: list[dict]) -> dict:
@@ -98,7 +136,7 @@ def count_sheet(csv_path: Path) -> dict:
 
     out = {"overall": tally(rows)}
     if key and all(r["id"] in key for r in rows):
-        for band in ("low", "high"):
+        for band in dict.fromkeys(k["band"] for k in key.values()):
             out[band] = tally([r for r in rows if key[r["id"]]["band"] == band])
     return out
 
@@ -108,6 +146,7 @@ def main() -> None:
     ap.add_argument("--scale", choices=sorted(scales_mod.SCALES))
     ap.add_argument("--out", type=Path, default=Path("data"))
     ap.add_argument("--ac5", action="store_true")
+    ap.add_argument("--recheck", action="store_true")
     ap.add_argument("--count", type=Path)
     a = ap.parse_args()
     if a.count:
@@ -117,7 +156,8 @@ def main() -> None:
     else:
         if not a.scale:
             ap.error("--scale is required")
-        print(json.dumps(make_threshold_sheet(a.scale, a.out), indent=1))
+        make = make_recheck_sheet if a.recheck else make_threshold_sheet
+        print(json.dumps(make(a.scale, a.out), indent=1))
 
 
 if __name__ == "__main__":
