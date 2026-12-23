@@ -30,6 +30,7 @@ nltk                      # METEOR
 
 # Testing & Prototyping
 pytest
+httpx                     # API tests (fastapi TestClient)
 ipykernel
 
 # API & Web Interface (Next.js frontend is installed separately)

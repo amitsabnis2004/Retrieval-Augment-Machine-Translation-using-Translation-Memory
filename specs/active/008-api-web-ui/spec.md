@@ -2,7 +2,7 @@
 id: SPEC-008
 title: API and web interface
 type: component
-status: draft
+status: in-progress
 owner: Sujit Lakshman B
 depends_on: [SPEC-003, SPEC-005]
 created: 2026-12-07
@@ -25,13 +25,13 @@ FastAPI loads the models once at startup; a one-page Next.js frontend calls it. 
 | Direction | Name | Format | Produced / consumed by |
 |---|---|---|---|
 | In | `POST /translate` | `source_text: str, compare_baseline: bool` | UI |
-| Out | Response | `request_id, translated_text, baseline_text or null, used_retrieval, gate_probability or null, matches: [source_text, target_text, dense_score, rank, accepted], latency_ms` | UI, 007 |
+| Out | Response | `request_id, translated_text, baseline_text or null, used_retrieval, gate_probability or null, matches: [source_text, target_text, dense_score, rank, accepted], latency_ms, warning or null` | UI, 007 |
 | Out | `GET /health` | `status, models_loaded` | Demo |
 
 Requests are logged as in the ER diagram's request and match tables.
 
 ## 6. Behaviour and edge cases
-Empty or over 1,000 character input returns 422. Models not loaded returns 503. Retrieval failure falls back to baseline and says so. The UI shows loading, error and no-match states.
+Empty or over 1,000 character input returns 422. Models not loaded returns 503. Retrieval failure falls back to baseline and says so in `warning`. The input is translated as one sentence; it is not split. The UI shows loading, error and no-match states.
 
 ## 8. Acceptance criteria
 | ID | Criterion | How to check |
@@ -43,9 +43,10 @@ Empty or over 1,000 character input returns 422. Models not loaded returns 503. 
 | AC-5 | Median latency measured and recorded on the demo machine | Benchmark |
 
 ## 9. Constraints, risks, open questions
-- Which machine runs the final demo, and does it have a GPU?
-- Multi-sentence input is not covered; decide whether to split sentences.
+- The demo runs on Amit's laptop (RTX 5060, 8 GB).
+- Sentence splitting is left for Review 2.
 
 ## Change log
 | Date | Change | Approved by |
 |---|---|---|
+| 2026-12-24 | Approved, with: demo on Amit's laptop; one sentence per request for Review 1; `warning` field added, needed by section 6 | Amit A Sabnis |
