@@ -23,6 +23,8 @@ def main(argv: list[str] | None = None) -> None:
     compare = commands.add_parser("compare", help="compare system A with system B")
     compare.add_argument("a", type=Path)
     compare.add_argument("b", type=Path)
+    compare.add_argument("--min-score", type=float, default=0.0,
+                         help="matched also needs a first match with this dense_score")
     compare.add_argument("--out", type=Path, help="also write the JSON to this new file")
 
     args = parser.parse_args(argv)
@@ -35,7 +37,7 @@ def main(argv: list[str] | None = None) -> None:
         else:
             if args.out and args.out.exists():
                 raise FileExistsError(f"{args.out} already exists; results are never overwritten")
-            text = json.dumps(compare_files(args.a, args.b), indent=2)
+            text = json.dumps(compare_files(args.a, args.b, args.min_score), indent=2)
             if args.out:
                 args.out.parent.mkdir(parents=True, exist_ok=True)
                 args.out.write_text(text, encoding="utf-8")

@@ -68,11 +68,11 @@
 
 **Produces:**
 - `python -m src.models.examples --splits train gate_train gate_dev val [--device cuda]` writes `data/processed/examples/<split>.jsonl`: the split's fields plus `matches` (`search(text, k=5)`). It refuses `test`. It saves every 500 rows and resumes after a crash.
-- `training_rows(rows: list[dict], seed: int = 42) -> list[dict]`, each row with `source_text`, `target_text`, `matches` (0 or 1 long) and `kind`:
-  - `retrieved`: every row whose first match has `dense_score` >= 0.75, with that match;
+- `training_rows(rows: list[dict], builder: ContextBuilder, seed: int = 42) -> list[dict]`, each row with `source_text`, `target_text`, `matches` (0 or 1 long) and `kind`:
+  - `retrieved`: every row whose first match has `dense_score` >= 0.75 and fits, with that match;
   - `random`: Q / 8 other rows, each with the first match of a random `retrieved` row (Q is the number of `retrieved` rows);
   - `none`: Q / 8 further rows, no match.
-  So the mix is 80 / 10 / 10. Remaining rows are not used. Rows with a placeholder are removed first.
+  Random examples must fit too; if one does not, draw another. So the mix is 80 / 10 / 10. Remaining rows are not used. Rows with a placeholder are removed first.
 
 - [ ] Tests: the mix and counts above; same seed gives the same rows; a random match is never the row's own; no row appears twice; no row has a placeholder; an interrupted run resumes to the same file; `test` is refused.
 - [ ] Assert on the real files: no match equals its own row's English or Kannada after `normalize`.
@@ -95,11 +95,12 @@
 **Files:** create `src/models/predict.py`, `tests/models/test_predict.py`.
 
 **Produces:** `python -m src.models.predict --run <run> --split val|gate_train|gate_dev --system untuned|adapter_none|retrieved|random` writes `data/predictions/<run>/<split>/<system>.jsonl` in the SPEC-004 input format. Rows are translated in length order for speed and written in the split's order. It saves every 200 rows and resumes.
+- `matches` holds what was retrieved for the row (up to 5, unchanged); for `random`, the one match that was offered; for `untuned` and `adapter_none`, an empty list. SPEC-006 reads its features from the `retrieved` file.
 - `retrieved` uses the first match whatever its score, if it fits; otherwise the untuned path. `accepted` is true only when an example was used.
 - `random` uses the first match of another row (fixed shuffle, seed 42).
 
 - [ ] Tests: resume gives the same file; `accepted` follows `fitting`; output order; a file from another run is not reused.
-- [ ] Score all four systems with `python -m src.evaluation score`. Compare on the **matched rows**: first match at 0.75 or higher and fitting. Report `retrieved − random`, `retrieved − untuned` and `retrieved − adapter_none` with intervals.
+- [ ] Score all four systems with `python -m src.evaluation score`. Compare on the **matched rows**: first match at 0.75 or higher and fitting. Use `python -m src.evaluation compare <a> <b> --min-score 0.75` with `retrieved` as file A. Report `retrieved − random`, `retrieved − untuned` and `retrieved − adapter_none` with intervals.
 - [ ] Read the 20 largest gains and 20 largest losses of `retrieved` against `untuned` and label the causes (ramt-evaluate).
 - [ ] Write `results.md`, `report.md` and the run's one-line verdict. If `retrieved` does not beat `random`, tell Amit before SPEC-006 generates labels.
 

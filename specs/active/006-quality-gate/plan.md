@@ -65,7 +65,7 @@
 **Consumes:** SPEC-005 predictions for `gate_train` (`untuned`, `retrieved`) and `gate_dev` (`untuned`, `retrieved`, `adapter_none`).
 
 **Produces:**
-- `python -m src.gate.labels --run <run>` writes `data/gate/<run>/<split>.jsonl`: `id, features, chrf_with, chrf_without, usable` (the spec's `label` is derived from the two scores and δ). Add `data/gate/` to `.gitignore`.
+- `python -m src.gate.labels --run <run>` writes `data/gate/<run>/<split>.jsonl`: `id, features, chrf_with, chrf_without, usable` (the spec's `label` is derived from the two scores and δ). `usable` is `accepted` in the `retrieved` file; `features` is null for a row without matches. `chrf_*` are sentence chrF++ from SPEC-004's `sentence_chrfpp`. Add `data/gate/` to `.gitignore`.
 - `headroom(with_rows, without_rows) -> dict`: corpus chrF++ of never, always and the perfect choice, the gap to the best fixed policy, and counts of better, same and worse.
 
 - [ ] Tests: mismatched IDs raise; an unusable row takes the untuned output everywhere; `headroom` on a small hand-made case.
@@ -78,7 +78,7 @@
 
 **Produces:**
 - `python -m src.gate.train --run <run>`: fits the 2 models × 3 margins on `gate_train`, chooses model, margin and threshold on `gate_dev`, saves the gate to `runs/<run>/gate/` and the full grid to `runs/<run>/gate/grid.csv`. Add `*.joblib` to `.gitignore`.
-- `python -m src.gate.policies --run <run> --split val`: writes one SPEC-004 predictions file per policy (never, always, dense threshold chosen on `gate_dev`, rules, learned, perfect choice) from the saved translations.
+- `python -m src.gate.policies --run <run> --split val`: writes one SPEC-004 predictions file per policy (never, always, dense threshold chosen on `gate_dev`, rules, learned, perfect choice) from the saved translations. The learned policy must give the same decisions as `QualityGate.decide`.
 
 - [ ] Tests on made-up data: a separable set is learned; the choice uses only `gate_dev`; the tie rule; each policy picks the right output; the perfect choice is never below any other policy in mean sentence chrF++.
 - [ ] `ramt-solver` reviews the choice and the leakage path (`gate_train`, `gate_dev`, `val`) before the `val` run.

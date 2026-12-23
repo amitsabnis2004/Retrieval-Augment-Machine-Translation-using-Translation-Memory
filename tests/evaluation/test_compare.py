@@ -74,6 +74,15 @@ def test_compare_fixture():
     assert shares["a_better"] > 0.9
 
 
+def test_min_score_narrows_the_matched_group(tmp_path):
+    rows = load_predictions(A)
+    used = [r for r in rows if r["accepted"]]
+    for i, r in enumerate(used):
+        r["matches"] = [{"dense_score": 0.75 if i < 2 else 0.74}]
+    result = compare_files(write(tmp_path / "a.jsonl", rows), B, min_score=0.75)
+    assert (result["matched"]["n"], result["unmatched"]["n"]) == (2, len(rows) - 2)
+
+
 def test_compare_pairs_by_id_not_by_line(tmp_path):
     shuffled = write(tmp_path / "b.jsonl", load_predictions(B)[::-1])
     result = compare_files(A, shuffled)

@@ -73,23 +73,29 @@ def _group(pairs: list[tuple[dict, dict]]) -> dict:
     return {"n": len(pairs), **{m: paired_bootstrap(a, b, references, metric=m) for m in _METRICS}}
 
 
-def compare_files(a: Path, b: Path) -> dict:
-    """Groups follow the `accepted` flag of file A."""
+def _is_matched(row: dict, min_score: float) -> bool:
+    return row["accepted"] and (not min_score or row["matches"][0]["dense_score"] >= min_score)
+
+
+def compare_files(a: Path, b: Path, min_score: float = 0.0) -> dict:
+    """Groups follow the `accepted` flag of file A and, if min_score is set, the dense_score of
+    its first match."""
     pairs = list(zip(*_paired_rows(a, b)))
     gaps = [
         metrics.sentence_chrfpp(x["output"], x["reference"])
         - metrics.sentence_chrfpp(y["output"], y["reference"])
         for x, y in pairs
     ]
-    matched = [p for p in pairs if p[0]["accepted"]]
+    matched = [p for p in pairs if _is_matched(p[0], min_score)]
     return {
         "a": str(a),
         "b": str(b),
         "bleu_signature": metrics.bleu_signature(),
+        "min_score": min_score,
         "match_share": len(matched) / len(pairs),
         "all": _group(pairs),
         "matched": _group(matched),
-        "unmatched": _group([p for p in pairs if not p[0]["accepted"]]),
+        "unmatched": _group([p for p in pairs if not _is_matched(p[0], min_score)]),
         "sentence_shares": {
             "a_better": sum(g > 0 for g in gaps) / len(gaps),
             "equal": sum(g == 0 for g in gaps) / len(gaps),
