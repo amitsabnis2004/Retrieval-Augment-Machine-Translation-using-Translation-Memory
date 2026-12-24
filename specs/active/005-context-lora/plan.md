@@ -75,8 +75,8 @@
   Random examples must fit too; if one does not, draw another. So the mix is 80 / 10 / 10. Remaining rows are not used. Rows with a placeholder are removed first.
 
 - [ ] Tests: the mix and counts above; same seed gives the same rows; a random match is never the row's own; no row appears twice; no row has a placeholder; an interrupted run resumes to the same file; `test` is refused.
-- [ ] Assert on the real files: no match equals its own row's English or Kannada after `normalize`.
-- [ ] Record in `results.md` the share of each split with a first match at 0.5, 0.65, 0.75 and 0.85 or higher. **Stop and ask Amit if Q is under 2,500.**
+- [x] Assert on the real files: no match equals its own row's English or Kannada after `normalize`.
+- [x] Record in `results.md` the share of each split with a first match at 0.5, 0.65, 0.75 and 0.85 or higher. **Stop and ask Amit if Q is under 2,500.**
 
 ### Task 3: Training (AC-1)
 
@@ -85,10 +85,10 @@
 **Produces:** `python -m src.models.train --run <name> [--overfit] [--smoke]`, writing `runs/<date>-<name>/`: `config.json` (all settings, model name, data manifest hash, code commit, versions, hardware), `log.jsonl` (step, epoch, loss, validation loss per epoch on the first 200 `val` rows that have a match at 0.65, peak memory), `adapter/`.
 
 - [ ] Tests with a tiny fake model: accumulation of 2 × 8 takes the same number of optimizer steps as batch 16; only LoRA weights are trainable; labels are padded with -100; an existing run folder is refused.
-- [ ] Decode three real inputs (short, with numbers, near 256 tokens) with their labels into `results.md`. `ramt-solver` reviews inputs and labels before training.
-- [ ] `--overfit`: 32 `retrieved` rows, lr 1e-3, 150 epochs, dropout 0. Pass: chrF++ on those rows ≥ 90. Otherwise stop.
-- [ ] `--smoke`: 20 steps; record peak memory and the time estimate. Stop if the peak is over 7 GB.
-- [ ] The run: 3 epochs, the last epoch's adapter is kept. No choosing between epochs in Review 1.
+- [x] Decode three real inputs (short, with numbers, near 256 tokens) with their labels into `results.md`. `ramt-solver` reviews inputs and labels before training.
+- [x] `--overfit`: 32 `retrieved` rows, lr 1e-3, 150 epochs, dropout 0. Pass: chrF++ on those rows ≥ 90. Otherwise stop.
+- [x] `--smoke`: 20 steps; record peak memory and the time estimate. Stop if the peak is over 7 GB.
+- [x] The run: 3 epochs, the last epoch's adapter is kept. No choosing between epochs in Review 1.
 
 ### Task 4: Preliminary scores on `val`
 

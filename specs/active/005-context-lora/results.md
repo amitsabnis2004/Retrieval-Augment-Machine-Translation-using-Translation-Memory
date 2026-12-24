@@ -73,3 +73,13 @@ Three real inputs (`python -m src.models.train --inspect`):
 **Known limits:**
 - 15% of the examples contain a Kannada letter the model's source side does not know (ಠ, ಢ, ಛ, ಔ), 0.26% of the tokens.
 - For the 32-row trial, even perfect output scores only about 92.5 chrF++ against these references, because the toolkit changes spacing and joiners. The limit stays 90, as planned. This was written before the trial's score was known.
+
+## Task 3: the runs (2026-12-24)
+
+| Run | Result | Limit |
+|---|---|---|
+| `lora-r1-smoke`, 20 steps from the longest rows | 3.71 GB peak, 0.36 s per step | 7 GB |
+| `lora-r1-overfit`, 32 rows, 150 epochs | chrF++ 92.47, the ceiling for these rows | at least 90 |
+| `lora-r1`, 4,692 rows (3,755 retrieved, 468 random, 469 none), 3 epochs, 882 steps | 5.1 minutes, 4.78 GB peak | |
+
+Validation loss of `lora-r1` after epochs 1, 2 and 3: 1.534, 1.499, 1.451. It was still falling, so more epochs or data may help in Review 2. The adapter of the last epoch is kept, as planned.

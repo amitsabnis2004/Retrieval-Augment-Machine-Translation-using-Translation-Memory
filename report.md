@@ -53,6 +53,8 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
+- SPEC-005 Task 3: an Opus agent reviewed the training inputs, two small defects were fixed, both trial runs passed, and the Review 1 model is trained (4,692 rows, 3 epochs, validation loss 1.534 to 1.451). The four-way comparison on `val` is running.
+- SPEC-003 Task 3: matches for 20 `val` sentences read; about 18% of sentences have an example at 0.65 or higher, 7.5% at 0.75.
 - SPEC-002 Task 8: the Review 1 data is built (TM 60,000, train 22,000). No overlaps, recall@10 0.990. **AC-5 fails:** the Opus marker rejects 12 of 100 TM pairs (limit 5) and 5 of 100 test pairs (limit 3). They are translation mistakes in the human sources, not unrelated sentences. Amit accepted the data for Review 1 with the failure on record; SPEC-005 training steps started.
 - The Opus marker was tested on 100 pairs Amit had already marked: they agree on 79 (kappa 0.46), and the agent is slightly stricter (29 wrong against 24). Sheets it marks are reported as model-marked.
 - Amit approved the new Review 1 sizes (TM 60,000, train 22,000) and 0.65 as the score of a close training example. The light build was started.
