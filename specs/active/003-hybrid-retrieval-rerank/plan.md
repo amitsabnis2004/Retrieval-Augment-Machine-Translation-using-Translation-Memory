@@ -63,5 +63,5 @@
 
 ### Task 3: Check on the real translation memory
 
-- [ ] 20 `val` sentences: read the top 5 with their signals and note obvious ranking mistakes in `results.md`.
+- [x] 20 `val` sentences: read the top 5 with their signals and note obvious ranking mistakes in `results.md`.
 - [ ] Measure latency on the CPU and record it (the AC-4 target is Review 2).

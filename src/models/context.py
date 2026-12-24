@@ -10,6 +10,7 @@ from functools import lru_cache
 
 SRC_LANG = "eng_Latn"
 TGT_LANG = "kan_Knda"
+LOST_DIGIT = "\\1"  # indicnlp turns a digit followed by ":" into this and loses the digit
 SEP = "###"
 PREFIX = f"{SRC_LANG} {TGT_LANG} "
 MAX_LEN = 256
@@ -102,7 +103,7 @@ class ContextBuilder:
         prepared = self.example_processor.preprocess_batch([en], SRC_LANG, TGT_LANG)[0]
         en = " ".join(prepared[len(PREFIX):].split())
         kn = " ".join(self._kannada(kn).split())
-        return (en, kn) if en and kn else None
+        return (en, kn) if en and kn and LOST_DIGIT not in kn else None
 
     def _kannada(self, text: str) -> str:
         """Prepared like the toolkit's Indic path, without transliteration."""

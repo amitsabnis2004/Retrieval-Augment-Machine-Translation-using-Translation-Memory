@@ -24,7 +24,7 @@ from datetime import date  # noqa: E402
 from importlib import metadata  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-from src.models.context import MAX_LEN, SRC_LANG, TGT_LANG, ContextBuilder  # noqa: E402
+from src.models.context import LOST_DIGIT, MAX_LEN, SRC_LANG, TGT_LANG, ContextBuilder  # noqa: E402
 from src.models.examples import (CLOSE, SEED, file_sha256, lower_priority, read_jsonl,  # noqa: E402
                                  training_rows)
 from src.models.translation import MODEL_NAME  # noqa: E402
@@ -228,12 +228,18 @@ def _pairs(rows: list[dict], builder: ContextBuilder, processor) -> list[tuple[s
              label_text(r["target_text"], processor)) for r in rows]
 
 
+def without_lost_digits(rows: list[dict], processor) -> list[dict]:
+    """Drop the rows whose label lost a digit in the toolkit's normalization."""
+    return [r for r in rows if LOST_DIGIT not in label_text(r["target_text"], processor)]
+
+
 def validation_rows(rows: list[dict], builder: ContextBuilder) -> list[dict]:
-    """The first rows with a close first match and no placeholder; that match is offered."""
+    """The first rows with a close first match that fits and no placeholder; that match is offered."""
     out = []
     for r in rows:
         if (r["matches"] and r["matches"][0]["dense_score"] >= CLOSE
-                and not builder.has_placeholder(r["source_text"])):
+                and not builder.has_placeholder(r["source_text"])
+                and builder.build(r["source_text"], r["matches"][:1])[1]):
             out.append({**r, "matches": r["matches"][:1]})
             if len(out) == VAL_ROWS:
                 break
@@ -345,7 +351,7 @@ def main(argv: list[str] | None = None, load_model=load_model, check=overfit_sco
     model, tok = load_model("cpu" if args.inspect else args.device)
     processor = IndicProcessor(inference=False)
     builder = ContextBuilder(tok, IndicProcessor(inference=True), processor)
-    rows = training_rows(all_rows, builder, SEED)
+    rows = without_lost_digits(training_rows(all_rows, builder, SEED), processor)
     if args.inspect:
         sys.stdout.reconfigure(encoding="utf-8")
         inspect(rows, builder, processor, tok)

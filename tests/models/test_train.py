@@ -268,3 +268,25 @@ def test_overfit_uses_32_retrieved_rows_and_passes_at_90(files, score, status):
 def test_smoke_and_overfit_exclude_each_other(files):
     with pytest.raises(SystemExit):
         run(files, "--smoke", "--overfit")
+
+
+def test_a_row_whose_label_lost_a_digit_is_dropped():
+    from IndicTransToolkit import IndicProcessor
+
+    rows = [{"target_text": "ಈ 6: ಉಪ್ಪು."}, {"target_text": "ಈ 6 ಉಪ್ಪು."}]
+    assert train.without_lost_digits(rows, IndicProcessor(inference=False)) == rows[1:]
+
+
+def test_validation_rows_need_an_example_that_fits():
+    class Builder:
+        def has_placeholder(self, text):
+            return "ID" in text
+
+        def build(self, text, matches):
+            return text, [] if "long" in text else matches
+
+    def row(text, score):
+        return {"source_text": text, "matches": [{"dense_score": score}, {"dense_score": 0.9}]}
+
+    rows = [row("a", 0.65), row("b", 0.6499), row("long", 0.9), row("ID", 0.9)]
+    assert train.validation_rows(rows, Builder()) == [{**rows[0], "matches": rows[0]["matches"][:1]}]

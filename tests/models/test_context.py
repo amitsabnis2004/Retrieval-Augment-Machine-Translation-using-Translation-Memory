@@ -129,3 +129,10 @@ def test_a_query_with_the_separator_uses_no_example():
 def test_an_ambiguous_or_empty_example_does_not_fit(bad):
     text = "The cost is high."
     assert make_builder().build(text, [bad]) == (untuned_input(text), [])
+
+
+def test_an_example_whose_digit_the_toolkit_loses_is_not_used():
+    lost = match("Add these 6: salt and rice.", "ಈ 6: ಉಪ್ಪು ಮತ್ತು ಅಕ್ಕಿ.")
+    text = "The cost is high."
+    assert make_builder().build(text, [lost]) == (untuned_input(text), [])
+    assert make_builder().build(text, [lost, EXAMPLE])[1] == [EXAMPLE]
