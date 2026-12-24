@@ -53,6 +53,8 @@ frontend/next-env.d.ts
 
 # Training runs, predictions, gate files
 runs/*/adapter/
+runs/*/adapter.tmp/
+runs/*.log
 data/predictions/
 data/gate/
 *.joblib
