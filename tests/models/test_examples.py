@@ -44,12 +44,17 @@ def mixed_input():
     return rows
 
 
+def mix(rows, build, seed=examples.SEED):
+    """The settings of run lora-r1, where not every match is good enough."""
+    return examples.training_rows(rows, build, seed, close=0.65, per_control=8)
+
+
 def kinds(out):
     return {k: [r for r in out if r["kind"] == k] for k in ("retrieved", "random", "none")}
 
 
 def test_the_mix_is_80_10_10():
-    out = examples.training_rows(mixed_input(), builder())
+    out = mix(mixed_input(), builder())
     by = kinds(out)
     assert {k: len(v) for k, v in by.items()} == {"retrieved": 40, "random": 5, "none": 5}
     assert all(r["matches"] == [match(int(r["id"][1:]), 0.9)] for r in by["retrieved"])
@@ -57,15 +62,21 @@ def test_the_mix_is_80_10_10():
     assert all(r["matches"] == [] for r in by["none"])
 
 
+def test_the_default_mix_is_90_5_5_and_takes_weak_matches():
+    rows = [row(i, 0.5 if i % 2 else 0.9) for i in range(36)] + [row(i) for i in range(36, 50)]
+    by = kinds(examples.training_rows(rows, builder()))
+    assert {k: len(v) for k, v in by.items()} == {"retrieved": 36, "random": 2, "none": 2}
+
+
 def test_same_seed_gives_the_same_rows():
-    assert examples.training_rows(mixed_input(), builder()) == examples.training_rows(
+    assert mix(mixed_input(), builder()) == mix(
         mixed_input(), builder())
-    assert examples.training_rows(mixed_input(), builder(), seed=1) != examples.training_rows(
+    assert mix(mixed_input(), builder(), seed=1) != mix(
         mixed_input(), builder())
 
 
 def test_no_row_twice_and_no_placeholder_row():
-    out = examples.training_rows(mixed_input(), builder())
+    out = mix(mixed_input(), builder())
     ids = [r["id"] for r in out]
     assert len(ids) == len(set(ids))
     assert not {"r0080", "r0081"} & set(ids)
@@ -75,14 +86,14 @@ def test_the_threshold_is_inclusive_and_only_the_first_match_counts():
     rows = [row(i, 0.65) for i in range(8)]
     rows.append(row(8, matches=[match(8, 0.6499), match(9, 0.99)]))
     rows += [row(i, 0.5) for i in range(9, 20)]
-    by = kinds(examples.training_rows(rows, builder()))
+    by = kinds(mix(rows, builder()))
     assert [r["id"] for r in by["retrieved"]] == [f"r{i:04d}" for i in range(8)]
 
 
 def test_a_close_match_that_does_not_fit_is_not_retrieved():
     long = {**match(99, 0.9), "source_text": "word " * 300}
     rows = [row(i, 0.9) for i in range(8)] + [row(8, matches=[long])] + [row(i) for i in range(9, 14)]
-    by = kinds(examples.training_rows(rows, builder()))
+    by = kinds(mix(rows, builder()))
     assert len(by["retrieved"]) == 8
     assert all(r["matches"][0]["entry_id"] != "tm99" for r in by["retrieved"] + by["random"])
 
@@ -92,7 +103,7 @@ def test_a_random_match_is_never_the_rows_own():
     rows = [row(i, 0.9) for i in range(8)]
     rows += [row(i, matches=[match(i % 8, 0.5)]) for i in range(8, 200)]
     for seed in range(30):
-        by = kinds(examples.training_rows(rows, builder(), seed=seed))
+        by = kinds(mix(rows, builder(), seed=seed))
         [r] = by["random"]
         own = int(r["id"][1:]) % 8
         assert r["matches"][0]["entry_id"] != f"tm{own}"
@@ -103,7 +114,7 @@ def test_a_random_example_that_does_not_fit_gives_way_to_another_row():
     # Alone they fit in 30 words, with an example they do not.
     rows += [row(i, text=f"Sentence {i} " + "word " * 22) for i in range(16, 26)]
     rows += [row(i) for i in range(26, 29)]
-    by = kinds(examples.training_rows(rows, builder(max_len=30)))
+    by = kinds(mix(rows, builder(max_len=30)))
     assert len(by["random"]) == 2 and len(by["none"]) == 2
     assert all(int(r["id"][1:]) >= 26 for r in by["random"])
 
@@ -113,7 +124,7 @@ def test_a_random_example_that_does_not_fit_gives_way_to_another_row():
 def test_too_few_other_rows_fails_clearly(others):
     rows = [row(i, 0.9) for i in range(16)] + others
     with pytest.raises(ValueError, match="other rows"):
-        examples.training_rows(rows, builder())
+        mix(rows, builder())
 
 
 class FakeRetriever:

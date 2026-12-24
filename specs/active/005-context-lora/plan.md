@@ -84,11 +84,17 @@
 
 **Produces:** `python -m src.models.train --run <name> [--overfit] [--smoke]`, writing `runs/<date>-<name>/`: `config.json` (all settings, model name, data manifest hash, code commit, versions, hardware), `log.jsonl` (step, epoch, loss, validation loss per epoch on the first 200 `val` rows that have a match at 0.65, peak memory), `adapter/`.
 
-- [ ] Tests with a tiny fake model: accumulation of 2 × 8 takes the same number of optimizer steps as batch 16; only LoRA weights are trainable; labels are padded with -100; an existing run folder is refused.
+- [x] Tests with a tiny fake model: accumulation of 2 × 8 takes the same number of optimizer steps as batch 16; only LoRA weights are trainable; labels are padded with -100; an existing run folder is refused.
 - [x] Decode three real inputs (short, with numbers, near 256 tokens) with their labels into `results.md`. `ramt-solver` reviews inputs and labels before training.
 - [x] `--overfit`: 32 `retrieved` rows, lr 1e-3, 150 epochs, dropout 0. Pass: chrF++ on those rows ≥ 90. Otherwise stop.
 - [x] `--smoke`: 20 steps; record peak memory and the time estimate. Stop if the peak is over 7 GB.
 - [x] The run: 3 epochs, the last epoch's adapter is kept. No choosing between epochs in Review 1.
+
+### Task 3b: One retraining, `lora-r2` (approved 2026-12-24)
+
+- `training_rows` defaults: any match from 0.5, 90 / 5 / 5. All other settings as in `lora-r1`. The overfit trial is not repeated: only the choice of rows changes.
+- [ ] `--smoke`, then the full run, then Task 4 again with the same comparisons and pass rule. No third run in Review 1.
+- [ ] If the trained model without an example beats the untuned one again: make it the fallback in `TranslationService` and change AC-4 and its test.
 
 ### Task 4: Preliminary scores on `val`
 

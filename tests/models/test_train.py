@@ -173,10 +173,10 @@ def test_a_full_run_writes_config_log_and_adapter(files, monkeypatch):
     out = folder(files)
     config, log = config_of(out), log_of(out)
     assert config["status"] == "completed" and config["rows"] == {
-        "retrieved": 40, "random": 5, "none": 5}
+        "retrieved": 40, "random": 2, "none": 2}
     assert config["settings"]["epochs"] == 3 and config["settings"]["lr"] == 2e-4
     assert config["data"]["manifest_sha256"] and config["versions"]["torch"]
-    assert [r["step"] for r in log if "step" in r] == list(range(1, 13))  # 3 x ceil(50 / 16)
+    assert [r["step"] for r in log if "step" in r] == list(range(1, 10))  # 3 x ceil(44 / 16)
     assert len([r for r in log if "val_loss" in r]) == 3
     assert log[-1]["event"] == "completed"
     assert (out / "adapter" / "adapter_model.safetensors").is_file()
@@ -288,5 +288,5 @@ def test_validation_rows_need_an_example_that_fits():
     def row(text, score):
         return {"source_text": text, "matches": [{"dense_score": score}, {"dense_score": 0.9}]}
 
-    rows = [row("a", 0.65), row("b", 0.6499), row("long", 0.9), row("ID", 0.9)]
+    rows = [row("a", 0.5), row("b", 0.4999), row("long", 0.9), row("ID", 0.9)]
     assert train.validation_rows(rows, Builder()) == [{**rows[0], "matches": rows[0]["matches"][:1]}]

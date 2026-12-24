@@ -23,13 +23,17 @@ SEED = 42
 SPLITS = ("train", "gate_train", "gate_dev", "val")  # never `test` (SPEC-005, Global Constraints)
 TOP_K = 5
 SAVE_EVERY = 500
-CLOSE = 0.65  # a training example must score at least this (SPEC-005 change log)
+# Lowest score of a training example, and retrieved rows per `random` row and per `none` row.
+# Run lora-r1 used 0.65 and 8. 0.5 is the retriever's floor, so training sees the examples that
+# translation will see (SPEC-005 change log).
+CLOSE, PER_CONTROL = 0.5, 18
 SHARES = (0.5, 0.65, 0.75, 0.85)
 DRAWS = 20  # random examples tried on one row before it is passed over
 
 
-def training_rows(rows: list[dict], builder, seed: int = SEED) -> list[dict]:
-    """80 / 10 / 10 `retrieved`, `random` and `none` rows, each with 0 or 1 matches."""
+def training_rows(rows: list[dict], builder, seed: int = SEED, close: float = CLOSE,
+                  per_control: int = PER_CONTROL) -> list[dict]:
+    """`retrieved`, `random` and `none` rows (90 / 5 / 5 by default), each with 0 or 1 matches."""
     rows = [r for r in rows if not builder.has_placeholder(r["source_text"])]
 
     def fits(row: dict, match: dict) -> bool:
@@ -41,14 +45,14 @@ def training_rows(rows: list[dict], builder, seed: int = SEED) -> list[dict]:
     retrieved, others = [], []
     for row in rows:
         first = row["matches"][:1]
-        if first and first[0]["dense_score"] >= CLOSE and fits(row, first[0]):
+        if first and first[0]["dense_score"] >= close and fits(row, first[0]):
             retrieved.append(as_row(row, first, "retrieved"))
         else:
             others.append(row)
 
     rng = random.Random(seed)
     rng.shuffle(others)
-    wanted = round(len(retrieved) / 8)
+    wanted = round(len(retrieved) / per_control)
     donors = [r["matches"][0] for r in retrieved]
     drawn, passed = [], []
     remaining = iter(others)

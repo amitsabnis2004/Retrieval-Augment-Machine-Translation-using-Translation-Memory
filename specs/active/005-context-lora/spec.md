@@ -58,4 +58,6 @@ IndicTransToolkit replaces long numbers, dates, emails and links with placeholde
 |---|---|---|
 | 2026-12-24 | Approved | Amit A Sabnis |
 | 2026-12-24 | An example counts as close in training from 0.65 instead of 0.75, and Review 1 trains on 22,000 pairs instead of 10,000: with human-translated sources only, too few sentences reach 0.75. SPEC-001 tested examples from 0.75 only, so examples between 0.65 and 0.75 are untested | Amit A Sabnis |
+| 2026-12-24 | One retraining (run `lora-r2`) after `lora-r1` missed the pass rule: every row trains with the first match the retriever finds, whatever its score (from the floor of 0.5), with 5% random and 5% no example. The pass rule stays: retrieved beats random on `val` rows from 0.75, interval above 0. If it fails again, tuning stops for Review 1 | Amit A Sabnis |
+| 2026-12-24 | When no example is used, the trained model translates instead of the untuned one, **if** it again beats the untuned model without examples (interval above 0) after the retraining. Until then the untuned model stays | Amit A Sabnis |
 | 2026-12-24 | Placeholder rules added to section 6: numbers, dates and links were being lost (results.md, Task 1) | Amit A Sabnis |

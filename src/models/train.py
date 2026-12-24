@@ -25,7 +25,7 @@ from importlib import metadata  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 from src.models.context import LOST_DIGIT, MAX_LEN, SRC_LANG, TGT_LANG, ContextBuilder  # noqa: E402
-from src.models.examples import (CLOSE, SEED, file_sha256, lower_priority, read_jsonl,  # noqa: E402
+from src.models.examples import (CLOSE, PER_CONTROL, SEED, file_sha256, lower_priority, read_jsonl,  # noqa: E402
                                  training_rows)
 from src.models.translation import MODEL_NAME  # noqa: E402
 
@@ -234,7 +234,7 @@ def without_lost_digits(rows: list[dict], processor) -> list[dict]:
 
 
 def validation_rows(rows: list[dict], builder: ContextBuilder) -> list[dict]:
-    """The first rows with a close first match that fits and no placeholder; that match is offered."""
+    """The first rows with a first match that fits and no placeholder; that match is offered."""
     out = []
     for r in rows:
         if (r["matches"] and r["matches"][0]["dense_score"] >= CLOSE
@@ -387,6 +387,7 @@ def main(argv: list[str] | None = None, load_model=load_model, check=overfit_sco
                      "target_modules": TARGETS, "lr": lr, "epochs": epochs, "batch": BATCH,
                      "micro_batch": MICRO, "optimizer": "AdamW", "max_len": MAX_LEN,
                      "weights": "float32", "autocast": "bfloat16", "close": CLOSE,
+                     "retrieved_per_control": PER_CONTROL,
                      "source_lang": SRC_LANG, "target_lang": TGT_LANG},
         "rows": counts, "rows_used": len(pairs), "validation_rows": len(val_pairs),
         "data": {"manifest": str(manifest) if manifest else None,
