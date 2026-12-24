@@ -82,7 +82,7 @@
 
 **Files:** create `src/models/train.py`, `tests/models/test_train.py`.
 
-**Produces:** `python -m src.models.train --run <name> [--overfit] [--smoke]`, writing `runs/<date>-<name>/`: `config.json` (all settings, model name, data manifest hash, code commit, versions, hardware), `log.jsonl` (step, epoch, loss, validation loss per epoch on the first 200 `val` rows that have a match at 0.75, peak memory), `adapter/`.
+**Produces:** `python -m src.models.train --run <name> [--overfit] [--smoke]`, writing `runs/<date>-<name>/`: `config.json` (all settings, model name, data manifest hash, code commit, versions, hardware), `log.jsonl` (step, epoch, loss, validation loss per epoch on the first 200 `val` rows that have a match at 0.65, peak memory), `adapter/`.
 
 - [ ] Tests with a tiny fake model: accumulation of 2 × 8 takes the same number of optimizer steps as batch 16; only LoRA weights are trainable; labels are padded with -100; an existing run folder is refused.
 - [ ] Decode three real inputs (short, with numbers, near 256 tokens) with their labels into `results.md`. `ramt-solver` reviews inputs and labels before training.

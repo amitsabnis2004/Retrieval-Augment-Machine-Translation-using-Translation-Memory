@@ -115,3 +115,4 @@ Not an experiment. Threshold choice is covered by AC-5.
 | 2026-12-24 | Second hand check: 13 of 40, 9 of 40 and 6 of 20 wrong, so Samanantar and MASSIVE are not used (rule above). The 90,000-pair TM no longer fits; new sizes are in the last row | Rule approved by Amit A Sabnis |
 | 2026-12-24 | The sheets still to come, including AC-5, are marked by a separate Opus agent instead of by hand, and reported as model-marked. The AC-5 limits do not change | Amit A Sabnis |
 | 2026-12-24 | Review 1 sizes: TM 90,000 to 60,000 pairs, train 10,000 to 22,000, because only 97,464 usable pairs remain. The other splits are unchanged | Amit A Sabnis |
+| 2026-12-24 | AC-5 failed (12 of 100 TM pairs and 5 of 100 `test` pairs wrong, marked by an Opus agent). The data is used for Review 1 anyway; AC-5 stays recorded as failed, its limits are unchanged, and the error rate is stated with the results | Amit A Sabnis |

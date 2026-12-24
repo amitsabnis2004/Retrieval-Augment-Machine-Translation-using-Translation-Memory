@@ -8,7 +8,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 |---|---|
 | Environment | Done. Python 3.11 venv, CUDA on RTX 5060, IndicTrans2 and LaBSE downloaded to `D:\hf-cache` |
 | SPEC-001 Context injection spike | **Done** and archived: examples go into the source text (option A); without an example the untuned model translates |
-| SPEC-002 Data and TM | In progress: Tasks 1 to 7 done. Samanantar and MASSIVE dropped after two hand checks; real build done, all criteria pass except AC-5 (wrong pairs), which needs a decision |
+| SPEC-002 Data and TM | In progress: Tasks 1 to 7 done. Samanantar and MASSIVE dropped after two hand checks; real build done, all criteria pass except AC-5 (wrong pairs); accepted for Review 1 with that failure on record |
 | SPEC-008 | In progress: API and web page done with stand-in parts; the real model and retriever plug in later (Task 4) |
 | SPEC-004 | In progress: AC-2 to AC-4 met; real BERTScore run left |
 | SPEC-003 | In progress: retriever built; check on the real translation memory left |
@@ -28,7 +28,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-002 Task 7: `data/checks/threshold.csv` marked (2026-12-24): 0.75 fails
 - [x] SPEC-002: cutoff per source and a 90,000-pair TM approved (2026-12-24)
 - [x] SPEC-002: `data/checks/recheck.csv` marked (2026-12-24): Samanantar and MASSIVE fail
-- [ ] SPEC-002 AC-5 failed (12 of 100 TM pairs and 5 of 100 test pairs wrong): decide whether Review 1 goes on with this data
+- [x] SPEC-002 AC-5 failed (12 of 100 TM pairs and 5 of 100 test pairs wrong): data accepted for Review 1, AC-5 stays recorded as failed (2026-12-24)
 - [x] SPEC-002 and SPEC-005: TM 60,000, train 22,000, a close example scores 0.65 or higher (2026-12-24)
 - [x] SPEC-001 AC-4: option A approved (2026-12-24)
 - [x] Fallback when the gate says no: the untuned model (2026-12-24)
@@ -53,7 +53,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
-- SPEC-002 Task 8: the Review 1 data is built (TM 60,000, train 22,000). No overlaps, recall@10 0.990. **AC-5 fails:** the Opus marker rejects 12 of 100 TM pairs (limit 5) and 5 of 100 test pairs (limit 3). They are translation mistakes in the human sources, not unrelated sentences. Training waits for Amit's decision.
+- SPEC-002 Task 8: the Review 1 data is built (TM 60,000, train 22,000). No overlaps, recall@10 0.990. **AC-5 fails:** the Opus marker rejects 12 of 100 TM pairs (limit 5) and 5 of 100 test pairs (limit 3). They are translation mistakes in the human sources, not unrelated sentences. Amit accepted the data for Review 1 with the failure on record; SPEC-005 training steps started.
 - The Opus marker was tested on 100 pairs Amit had already marked: they agree on 79 (kappa 0.46), and the agent is slightly stricter (29 wrong against 24). Sheets it marks are reported as model-marked.
 - Amit approved the new Review 1 sizes (TM 60,000, train 22,000) and 0.65 as the score of a close training example. The light build was started.
 - Amit asked that further check sheets be marked by a separate Opus agent. They will be reported as model-marked.
