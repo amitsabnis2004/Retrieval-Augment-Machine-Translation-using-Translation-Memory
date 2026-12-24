@@ -4,9 +4,18 @@ English → Kannada translation that can look up verified sentence pairs in a tr
 
 GITAM School of CSE, Bengaluru · Department of CSSE · Batch CSSE-08 · Guide: Mr. Gunti Spandan
 
-## Status
+## Status (2026-12-24)
 
-**Planning and setup are done; implementation has not started.** The specs are drafts and there is no application code yet.
+Working towards **Review 1, a working prototype, about 2026-12-31**. Day-to-day progress and decisions are in [report.md](report.md).
+
+| Part | State |
+|---|---|
+| Translation memory and data | Built: 60,000 pairs, 22,000 training pairs. One quality criterion failed, see [Data](#data) |
+| Retrieval and reranking | Working on the real translation memory |
+| Translation model (LoRA) | Trained for Review 1; comparison with the untuned model is running |
+| Quality gate | Code ready; trained after the comparison |
+| API and web page | Working with stand-in parts; the real model is connected last |
+| Evaluation | Scoring and significance tests ready |
 
 ## Idea
 
@@ -21,7 +30,52 @@ English input
   → Kannada output
 ```
 
-A trained IndicTrans2 responds to the example's content: a close example beats a random one ([SPEC-001](specs/archive/001-context-injection-spike/results.md)). Whether examples improve on the untuned model is still to be tested.
+If no example is used, the untuned model translates the sentence.
+
+## Results so far
+
+All scores are chrF++ (higher is better) with 95% intervals. They are preliminary: the test sets are kept for Review 2.
+
+**Does the model use the example?** 600 held-out Samanantar sentences, each with a close example ([SPEC-001](specs/archive/001-context-injection-spike/results.md)):
+
+| Close example compared with | Difference | 95% interval | Reading |
+|---|---|---|---|
+| A random example | +1.31 | +0.49 to +2.14 | The content of the example matters |
+| No example, same model | +0.57 | −0.22 to +1.30 | Not clear |
+| Untuned model | −0.22 | −1.15 to +0.74 | No gain shown |
+
+So examples have an effect, but it is **not shown that they beat the untuned model**. Similarity also did not predict the gain, which is the reason for a learned gate instead of a cutoff.
+
+**Review 1 model on 2,000 validation sentences:** comparison running.
+
+## Data
+
+| Set | Pairs |
+|---|---|
+| Translation memory | 60,000 |
+| Training | 22,000 |
+| Gate training / development | 5,000 / 1,000 |
+| Validation / test | 2,000 / 2,000 |
+
+- **Sources:** the human-translated ILCI, Wiki and Daily parts of [BPCC](https://huggingface.co/datasets/ai4bharat/BPCC) (AI4Bharat). Wiki and Daily are licensed CC BY 4.0, ILCI CC0. Samanantar and BPCC MASSIVE were dropped because too many of their pairs were wrong in a hand check.
+- **Checks passed:** no shared sentences between sets or with FLORES-200 and IN22; recall@10 of the search index is 0.990.
+- **Check failed:** an AI model (Claude Opus) marked 12 of 100 translation-memory pairs (limit 5) and 5 of 100 test pairs (limit 3) as wrong. They are translation mistakes, not unrelated sentences. The data is used for Review 1 with this on record.
+- **Close examples are rare:** about 18% of sentences have an example at similarity 0.65 or higher, and 7.5% at 0.75.
+
+Details: [SPEC-002 results](specs/active/002-data-translation-memory/results.md).
+
+## Reports
+
+| Report | Contents |
+|---|---|
+| [report.md](report.md) | Progress, open decisions and log |
+| [SPEC-001 results](specs/archive/001-context-injection-spike/results.md) | How the example is given to the model |
+| [SPEC-002 results](specs/active/002-data-translation-memory/results.md) | Data sources, hand checks, build |
+| [SPEC-003 results](specs/active/003-hybrid-retrieval-rerank/results.md) | Retrieval on the real translation memory |
+| [SPEC-004 results](specs/active/004-evaluation-harness/results.md) | Scoring and comparison tools |
+| [SPEC-005 results](specs/active/005-context-lora/results.md) | Translation model and training |
+| [SPEC-006 results](specs/active/006-quality-gate/results.md), [literature](specs/active/006-quality-gate/literature.md) | Quality gate and related work |
+| [SPEC-008 results](specs/active/008-api-web-ui/results.md) | API and web page |
 
 ## Plan
 
@@ -49,11 +103,37 @@ Run these from the repository root. On Windows, `requirements.txt` installs a pu
 
 The [IndicTrans2 model](https://huggingface.co/ai4bharat/indictrans2-en-indic-dist-200M) is downloaded from Hugging Face and may require accepting its terms and running `hf auth login`.
 
+## Commands
+
+Run from the repository root with the virtual environment active. The BPCC and IN22 datasets need accepted terms on Hugging Face.
+
+```powershell
+$env:PYTHONHASHSEED = 0
+python -m src.data.build --scale review1 --light      # data, translation memory, index (about 16 min)
+python -m src.data.verify --scale review1             # check the build
+python -m src.models.examples --splits train gate_train gate_dev val
+python -m src.models.train --run <name>               # about 5 min on an RTX 5060 Laptop
+python -m src.models.predict --run <date>-<name> --split val --system retrieved
+python -m pytest tests spikes/001 -q -m "not slow"
+```
+
+Web page with stand-in parts:
+
+```powershell
+python -m uvicorn src.app.main:app --port 8000
+cd frontend; npm install; npm run build; npm start    # in a second terminal
+```
+
 ## Repository
 
 | Path | Contents |
 |---|---|
-| `specs/` | Active and archived specs |
+| `src/` | Data pipeline, retriever, translation model, gate, evaluation, API |
+| `frontend/` | Next.js web page |
+| `tests/` | Automated tests |
+| `runs/` | Settings and loss logs of training runs (weights are not committed) |
+| `specs/` | Active and archived specs, plans and results |
+| `spikes/` | Code of the SPEC-001 experiment |
 | `diagrams/` | Current design (UML source, PNG, SVG) |
 | `docs/architecture_diagrams.md` | Earlier architecture notes; the diagrams take precedence |
 | `third_party/` | Vendored IndicTransToolkit (MIT) |
