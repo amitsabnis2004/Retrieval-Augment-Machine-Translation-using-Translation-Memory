@@ -12,8 +12,8 @@ Working towards **Review 1, a working prototype, about 2026-12-31**. Day-to-day 
 |---|---|
 | Translation memory and data | Built: 60,000 pairs, 22,000 training pairs. One quality criterion failed, see [Data](#data) |
 | Retrieval and reranking | Working on the real translation memory |
-| Translation model (LoRA) | Trained for Review 1; comparison with the untuned model is running |
-| Quality gate | Code ready; trained after the comparison |
+| Translation model (LoRA) | Trained; better than the untuned model without examples, worse with them |
+| Quality gate | Code ready; training is on hold until the examples help |
 | API and web page | Working with stand-in parts; the real model is connected last |
 | Evaluation | Scoring and significance tests ready |
 
@@ -46,7 +46,19 @@ All scores are chrF++ (higher is better) with 95% intervals. They are preliminar
 
 So examples have an effect, but it is **not shown that they beat the untuned model**. Similarity also did not predict the gain, which is the reason for a learned gate instead of a cutoff.
 
-**Review 1 model on 2,000 validation sentences:** comparison running.
+**Review 1 model on 2,000 validation sentences** ([SPEC-005](specs/active/005-context-lora/results.md)):
+
+| System | chrF++ | BLEU | METEOR |
+|---|---|---|---|
+| Untuned model | 55.03 | 21.83 | 36.55 |
+| Trained model, no example | 56.60 | 23.72 | 39.10 |
+| Trained model, random example | 52.47 | 19.93 | 34.43 |
+| Trained model, retrieved example | 52.38 | 20.13 | 35.89 |
+
+- Training helps: +1.57 chrF++ (+1.21 to +1.91) over the untuned model, without examples.
+- **Examples currently lower the score.** Even for the 142 sentences with a close example (0.75 or higher), a retrieved example is not clearly better than a random one: +1.98 (−0.71 to +4.59).
+- The model sometimes translates the example instead of the sentence.
+- IndicTrans2 was trained on BPCC, so it has probably seen some of these sentences. FLORES-200 and IN22 will give the cleaner result in Review 2.
 
 ## Data
 

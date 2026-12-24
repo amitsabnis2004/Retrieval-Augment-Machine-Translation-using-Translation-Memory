@@ -83,3 +83,42 @@ Three real inputs (`python -m src.models.train --inspect`):
 | `lora-r1`, 4,692 rows (3,755 retrieved, 468 random, 469 none), 3 epochs, 882 steps | 5.1 minutes, 4.78 GB peak | |
 
 Validation loss of `lora-r1` after epochs 1, 2 and 3: 1.534, 1.499, 1.451. It was still falling, so more epochs or data may help in Review 2. The adapter of the last epoch is kept, as planned.
+
+## Task 4: the four systems on `val` (2026-12-24)
+
+Run `lora-r1`, 2,000 sentences, preliminary. Files: `results/2026-12-24-lora-r1-val/`. An example, if one was found and fits, was used whatever its score (1,674 sentences).
+
+| System | chrF++ | BLEU | METEOR |
+|---|---|---|---|
+| Untuned model | 55.03 | 21.83 | 36.55 |
+| Trained model, no example | 56.60 | 23.72 | 39.10 |
+| Trained model, random example | 52.47 | 19.93 | 34.43 |
+| Trained model, retrieved example | 52.38 | 20.13 | 35.89 |
+
+chrF++ of the retrieved example minus the other system, 95% interval:
+
+| Compared with | Example from 0.75 (142 sentences, main result) | Example from 0.65 (352) | All 2,000 |
+|---|---|---|---|
+| Random example | +1.98 [−0.71, +4.59] | +0.18 [−1.88, +2.28] | −0.08 [−0.81, +0.63] |
+| Untuned model | +1.15 [−1.58, +4.00] | −1.56 [−3.63, +0.33] | **−2.65 [−3.27, −2.05]** |
+| Trained model, no example | −1.84 [−4.05, +0.16] | **−3.90 [−5.67, −2.29]** | **−4.22 [−4.83, −3.65]** |
+
+**Verdict: the pass rule is not met.** The retrieved example does not beat a random one with the interval above 0. By the plan, no gate labels are made until Amit decides.
+
+- **Training itself helps:** without an example, the trained model beats the untuned one by **+1.57 [+1.21, +1.91]** on all 2,000 sentences. By source: ILCI 47.2 to 50.6, Daily 53.8 to 56.2, Wiki 67.2 to 65.9 (worse).
+- **Examples hurt this model** in every score range below 0.75, by 4 to 6 points against the same model without one. From 0.75 the loss is smaller and not significant.
+- **Little for a gate to win:** choosing perfectly per sentence between the example and the trained model without one gives 57.52, only 0.92 above never using an example (56.60). With the untuned model as the other choice it gives 57.32, 2.29 above the untuned model, but most of that is the effect of training. No similarity cutoff beats "never" by more than 0.05 with either fallback.
+- The score hardly predicts the gain over the model without an example (correlation 0.10).
+
+### Reading the largest losses and gains (retrieved against the trained model without an example)
+
+- **Losses (first 13 of the largest 20 read):** in most, the output is a translation of the example, or mixes in its facts: a sentence about converting data into statistics comes out as the example's investment advice. Two lists of names fall into repetition or wrong names.
+- **How often:** in 92 of 1,674 sentences the output is closer to the example's Kannada than to the reference, while the model without the example is not. This explains only part of the loss: without these rows it is still −3.21 [−3.77, −2.70].
+- **Gains (largest 20):** mostly short sentences and commands, where the example supplies the reference's wording or informal style ("book taxi for now"). Many are other valid wordings, not corrected errors.
+- No empty output and no separator text in any system.
+
+### Likely reasons, not proven
+
+- Training used only examples from 0.65 (3,755 rows) and 468 random ones, but at use 79% of the examples score below 0.65. The model had little chance to learn to ignore a weak example.
+- IndicTrans2 was itself trained on BPCC, the source of our data, so the untuned model has probably seen many of these sentences (Wiki at 67 chrF++ points that way). Then an example adds little, and all `val` scores are optimistic. FLORES-200 and IN22 in Review 2 are the cleaner test.
+- 142 sentences are few: the interval is about ±2.7 points wide.

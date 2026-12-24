@@ -1,0 +1,57 @@
+{
+  "a": "data\\predictions\\2026-12-24-lora-r1\\val\\retrieved.jsonl",
+  "b": "data\\predictions\\2026-12-24-lora-r1\\val\\random.jsonl",
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+  "min_score": 0.65,
+  "match_share": 0.176,
+  "all": {
+    "n": 2000,
+    "chrfpp": {
+      "difference": -0.08444883866559394,
+      "low": -0.8121695752146818,
+      "high": 0.6295856834936175,
+      "significant": false
+    },
+    "bleu": {
+      "difference": 0.20336718692097477,
+      "low": -0.542755216843802,
+      "high": 1.1666878330616208,
+      "significant": false
+    }
+  },
+  "matched": {
+    "n": 352,
+    "chrfpp": {
+      "difference": 0.17848068785357185,
+      "low": -1.8802270973374284,
+      "high": 2.2754877107809914,
+      "significant": false
+    },
+    "bleu": {
+      "difference": 1.158987434929596,
+      "low": -1.1353767809481141,
+      "high": 3.661525222334849,
+      "significant": false
+    }
+  },
+  "unmatched": {
+    "n": 1648,
+    "chrfpp": {
+      "difference": -0.12492629305944547,
+      "low": -0.8548550687299215,
+      "high": 0.6574278724944572,
+      "significant": false
+    },
+    "bleu": {
+      "difference": 0.1124552357483104,
+      "low": -0.6389875673596422,
+      "high": 1.1480930532303857,
+      "significant": false
+    }
+  },
+  "sentence_shares": {
+    "a_better": 0.3955,
+    "equal": 0.2355,
+    "a_worse": 0.369
+  }
+}

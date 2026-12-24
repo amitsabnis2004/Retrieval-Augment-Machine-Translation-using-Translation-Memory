@@ -28,6 +28,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-002 Task 7: `data/checks/threshold.csv` marked (2026-12-24): 0.75 fails
 - [x] SPEC-002: cutoff per source and a 90,000-pair TM approved (2026-12-24)
 - [x] SPEC-002: `data/checks/recheck.csv` marked (2026-12-24): Samanantar and MASSIVE fail
+- [ ] SPEC-005: retrieved examples do not beat random ones on `val`: decide on one retraining and on the fallback model
 - [x] SPEC-002 AC-5 failed (12 of 100 TM pairs and 5 of 100 test pairs wrong): data accepted for Review 1, AC-5 stays recorded as failed (2026-12-24)
 - [x] SPEC-002 and SPEC-005: TM 60,000, train 22,000, a close example scores 0.65 or higher (2026-12-24)
 - [x] SPEC-001 AC-4: option A approved (2026-12-24)
@@ -53,6 +54,8 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-24
+- **SPEC-005 Task 4: the pass rule is not met.** On 142 `val` sentences with a close example, retrieved beats random by +1.98 [−0.71, +4.59], not significant. On all 2,000, the trained model without an example is best (56.60, untuned 55.03, +1.57 [+1.21, +1.91]) and examples lower it to 52.38. Gate work waits for Amit's decision. Details: `specs/active/005-context-lora/results.md`.
+- README brought up to date; it is now updated together with this file.
 - SPEC-005 Task 3: an Opus agent reviewed the training inputs, two small defects were fixed, both trial runs passed, and the Review 1 model is trained (4,692 rows, 3 epochs, validation loss 1.534 to 1.451). The four-way comparison on `val` is running.
 - SPEC-003 Task 3: matches for 20 `val` sentences read; about 18% of sentences have an example at 0.65 or higher, 7.5% at 0.75.
 - SPEC-002 Task 8: the Review 1 data is built (TM 60,000, train 22,000). No overlaps, recall@10 0.990. **AC-5 fails:** the Opus marker rejects 12 of 100 TM pairs (limit 5) and 5 of 100 test pairs (limit 3). They are translation mistakes in the human sources, not unrelated sentences. Amit accepted the data for Review 1 with the failure on record; SPEC-005 training steps started.

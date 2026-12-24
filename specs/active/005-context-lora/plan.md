@@ -100,9 +100,9 @@
 - `random` uses the first match of another row (fixed shuffle, seed 42).
 
 - [ ] Tests: resume gives the same file; `accepted` follows `fitting`; output order; a file from another run is not reused.
-- [ ] Score all four systems with `python -m src.evaluation score`. Compare on the **matched rows**: first match at 0.75 or higher and fitting. Also report the rows from 0.65, the training cutoff, next to it (fixed on 2026-12-24, before any result). Use `python -m src.evaluation compare <a> <b> --min-score 0.75` with `retrieved` as file A. Report `retrieved − random`, `retrieved − untuned` and `retrieved − adapter_none` with intervals.
-- [ ] Read the 20 largest gains and 20 largest losses of `retrieved` against `untuned` and label the causes (ramt-evaluate).
-- [ ] Write `results.md`, `report.md` and the run's one-line verdict. If `retrieved` does not beat `random`, tell Amit before SPEC-006 generates labels.
+- [x] Score all four systems with `python -m src.evaluation score`. Compare on the **matched rows**: first match at 0.75 or higher and fitting. Also report the rows from 0.65, the training cutoff, next to it (fixed on 2026-12-24, before any result). Use `python -m src.evaluation compare <a> <b> --min-score 0.75` with `retrieved` as file A. Report `retrieved − random`, `retrieved − untuned` and `retrieved − adapter_none` with intervals.
+- [x] Read the 20 largest gains and 20 largest losses of `retrieved` against `untuned` and label the causes (ramt-evaluate).
+- [x] Write `results.md`, `report.md` and the run's one-line verdict. (2026-12-24: pass rule not met; waiting for Amit.) If `retrieved` does not beat `random`, tell Amit before SPEC-006 generates labels.
 
 ## Not in this plan (Review 2)
 
