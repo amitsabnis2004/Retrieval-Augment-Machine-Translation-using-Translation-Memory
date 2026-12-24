@@ -17,7 +17,7 @@
 - **One example per sentence in Review 1.** Measured on 3,000 pairs: one random example fits 98% of the time, two 80%, three 46%. The builder accepts a list, so Review 2 can use more.
 - A sentence with a placeholder (`ContextBuilder.has_placeholder`) never gets an example or the adapter, in any system, and is never a training row.
 - Run commands with `PYTHONHASHSEED=0`: the toolkit numbers several placeholders in an order that otherwise changes between runs.
-- No example used: the adapter is off and the output is the untuned model's. The adapter is never merged into the weights.
+- No example used: the trained model translates alone (until `lora-r2`: the untuned model). A sentence with a placeholder always goes to the untuned model. The adapter is never merged into the weights.
 - LoRA r 16, alpha 32, dropout 0.05 on `q_proj, k_proj, v_proj, out_proj`; lr 2e-4; 3 epochs; effective batch 16; beams 5; max length 256; seed 42.
 - One GPU job at a time, below-normal priority. Training peaked at 7.6 of 8 GB in SPEC-001, so use micro-batches of 8 with 2 accumulation steps.
 - Unit tests use fakes: no model, GPU or network. Tests with real weights are marked `slow`.
@@ -93,8 +93,8 @@
 ### Task 3b: One retraining, `lora-r2` (approved 2026-12-24)
 
 - `training_rows` defaults: any match from 0.5, 90 / 5 / 5. All other settings as in `lora-r1`. The overfit trial is not repeated: only the choice of rows changes.
-- [ ] `--smoke`, then the full run, then Task 4 again with the same comparisons and pass rule. No third run in Review 1.
-- [ ] If the trained model without an example beats the untuned one again: make it the fallback in `TranslationService` and change AC-4 and its test.
+- [x] `--smoke`, then the full run, then Task 4 again with the same comparisons and pass rule. No third run in Review 1.
+- [x] If the trained model without an example beats the untuned one again: make it the fallback in `TranslationService` and change AC-4 and its test.
 
 ### Task 4: Preliminary scores on `val`
 
@@ -102,7 +102,7 @@
 
 **Produces:** `python -m src.models.predict --run <run> --split val|gate_train|gate_dev --system untuned|adapter_none|retrieved|random` writes `data/predictions/<run>/<split>/<system>.jsonl` in the SPEC-004 input format. Rows are translated in length order for speed and written in the split's order. It saves every 200 rows and resumes.
 - `matches` holds what was retrieved for the row (up to 5, unchanged); for `random`, the one match that was offered; for `untuned` and `adapter_none`, an empty list. SPEC-006 reads its features from the `retrieved` file.
-- `retrieved` uses the first match whatever its score, if it fits; otherwise the untuned path. `accepted` is true only when an example was used.
+- `retrieved` uses the first match whatever its score, if it fits; otherwise the fallback (for the `val` files of `lora-r1` and `lora-r2`: the untuned model). `accepted` is true only when an example was used.
 - `random` uses the first match of another row (fixed shuffle, seed 42).
 
 - [ ] Tests: resume gives the same file; `accepted` follows `fitting`; output order; a file from another run is not reused.

@@ -120,7 +120,7 @@ def predict(run: str, split: str, system: str, examples_dir: Path = EXAMPLES_DIR
 
     adapter = None if system == "untuned" else Path(runs_dir) / run / "adapter"
     header = {"run": run, "split": split, "system": system, "batch_size": batch_size,
-              "device": device, "input_sha256": hashlib.sha256(data).hexdigest(),
+              "device": device, "fallback": "trained", "input_sha256": hashlib.sha256(data).hexdigest(),
               "adapter_sha256": None if adapter is None else _adapter_hash(adapter)}
 
     if system == "retrieved":
@@ -159,7 +159,7 @@ def predict(run: str, split: str, system: str, examples_dir: Path = EXAMPLES_DIR
         texts = [rows[i]["source_text"] for i in chunk]
         matches = [offered[i] for i in chunk]
         outputs = service.translate_batch(texts, matches, batch_size=batch_size,
-                                          force_adapter=system == "adapter_none")
+                                          untuned=system == "untuned")
         for i, output in zip(chunk, outputs, strict=True):
             row = rows[i]
             done[i] = {

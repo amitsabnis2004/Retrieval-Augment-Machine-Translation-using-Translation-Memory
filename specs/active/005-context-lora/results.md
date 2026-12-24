@@ -122,3 +122,31 @@ chrF++ of the retrieved example minus the other system, 95% interval:
 - Training used only examples from 0.65 (3,755 rows) and 468 random ones, but at use 79% of the examples score below 0.65. The model had little chance to learn to ignore a weak example.
 - IndicTrans2 was itself trained on BPCC, the source of our data, so the untuned model has probably seen many of these sentences (Wiki at 67 chrF++ points that way). Then an example adds little, and all `val` scores are optimistic. FLORES-200 and IN22 in Review 2 are the cleaner test.
 - 142 sentences are few: the interval is about ±2.7 points wide.
+
+## Task 3b: the retraining, `lora-r2` (2026-12-24)
+
+20,500 rows (18,470 with the retriever's own example, 1,012 random, 1,018 none); all other settings as in `lora-r1`. 21.6 minutes, 4.67 GB peak, validation loss 1.509, 1.428, 1.399 (not comparable with `lora-r1`: other validation rows). Files: `results/2026-12-24-lora-r2-val/`. The untuned output is identical to the first run's.
+
+| System on 2,000 `val` sentences | chrF++ | BLEU | METEOR | chrF++ of `lora-r1` |
+|---|---|---|---|---|
+| Untuned model | 55.03 | 21.83 | 36.55 | 55.03 |
+| Trained model, no example | **57.36** | **24.42** | **40.09** | 56.60 |
+| Trained model, random example | 55.60 | 22.63 | 37.58 | 52.47 |
+| Trained model, retrieved example | 55.14 | 22.39 | 38.47 | 52.38 |
+
+chrF++ of the retrieved example minus the other system, 95% interval:
+
+| Compared with | Example from 0.75 (142, main result) | Example from 0.65 (352) | All 2,000 |
+|---|---|---|---|
+| Random example | +0.99 [−0.33, +2.34] | −0.74 [−1.94, +0.33] | −0.46 [−0.93, +0.00] |
+| Untuned model | **+2.93 [+1.40, +4.91]** | +0.93 [−0.53, +2.34] | +0.12 [−0.34, +0.56] |
+| Trained model, no example | −0.12 [−1.41, +1.16] | **−1.93 [−3.01, −0.86]** | **−2.22 [−2.61, −1.83]** |
+
+**Verdict: the pass rule is missed again** (+0.99, interval includes 0). By the approved rule there is no third run in Review 1. The hypothesis "retrieved context beats random context" is not supported on this data.
+
+- **Training helps clearly:** the trained model without an example beats the untuned one by +2.34 [+1.95, +2.72]. Wiki is the exception (65.8 against 67.2). The fallback change is therefore in force.
+- **The gain over the untuned model from 0.75 (+2.93) is not a gain from the examples:** the same model without one does as well (difference −0.12).
+- **The retraining fixed the copying:** the output follows the example instead of the sentence in 5 of 1,674 cases (92 before). What remains is a general loss of 2 to 3 points below 0.75: words dropped, facts mixed up in long sentences, longer lists of names damaged.
+- **Little room for a gate:** a perfect choice per sentence between the example and the trained model alone gives 58.29, 0.93 above never using an example. The SPEC-006 stop rule asks for at least 1 point, measured on `gate_dev`. The best similarity cutoff gives nothing (57.36 at best, the same as never).
+- The largest losses and gains were read again (17 losses, 10 gains). Several are only another valid wording ("nice music": ಒಳ್ಳೆಯ or ಸುಂದರ ಸಂಗೀತ), which a single reference cannot judge.
+- Two runs were judged on the same `val` sentences, so the second result is slightly favoured. The caveats of the first run (the baseline has probably seen these sentences; few close examples) still hold.

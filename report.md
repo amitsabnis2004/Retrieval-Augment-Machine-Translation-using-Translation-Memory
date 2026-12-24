@@ -11,8 +11,9 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | SPEC-002 Data and TM | In progress: Tasks 1 to 7 done. Samanantar and MASSIVE dropped after two hand checks; real build done, all criteria pass except AC-5 (wrong pairs); accepted for Review 1 with that failure on record |
 | SPEC-008 | In progress: API and web page done with stand-in parts; the real model and retriever plug in later (Task 4) |
 | SPEC-004 | In progress: AC-2 to AC-4 met; real BERTScore run left |
-| SPEC-003 | In progress: retriever built; check on the real translation memory left |
-| SPEC-005, 006 | In progress: Task 1 of each done; the rest needs the real data build |
+| SPEC-003 | In progress: works on the real translation memory; CPU latency left |
+| SPEC-005 | Review 1 model trained (`lora-r2`): better than the untuned model, but examples do not help it |
+| SPEC-006 | Code ready; waits for a decision on training the gate |
 | SPEC-007 | Draft (Review 2) |
 | Review 1 date | About 2026-12-31 (3 weeks from 2026-12-10) |
 
@@ -28,6 +29,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-002 Task 7: `data/checks/threshold.csv` marked (2026-12-24): 0.75 fails
 - [x] SPEC-002: cutoff per source and a 90,000-pair TM approved (2026-12-24)
 - [x] SPEC-002: `data/checks/recheck.csv` marked (2026-12-24): Samanantar and MASSIVE fail
+- [ ] SPEC-006: whether to train the gate for Review 1 although examples do not help
 - [x] SPEC-005: one retraining on nearly all rows, and the trained model as fallback if it wins again (2026-12-24)
 - [x] SPEC-002 AC-5 failed (12 of 100 TM pairs and 5 of 100 test pairs wrong): data accepted for Review 1, AC-5 stays recorded as failed (2026-12-24)
 - [x] SPEC-002 and SPEC-005: TM 60,000, train 22,000, a close example scores 0.65 or higher (2026-12-24)
@@ -49,11 +51,12 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | 4 Baseline (AC-2) | Done | chrF++ 36.74 on 200 held-out pairs |
 | 5 Option A (AC-3) | Done, passes | Corrected rerun, 600 rows: close − random +1.31 [+0.49, +2.14]. Not significantly better than no example or the untuned model |
 | 6 Option B | Not needed | A passed |
-| 7 Decision (AC-4) | Done | Option A; untuned model as fallback |
+| 7 Decision (AC-4) | Done | Option A; untuned model as fallback (changed to the trained model on 2026-12-24) |
 
 ## Log
 
 ### 2026-12-24
+- **SPEC-005 `lora-r2`: the pass rule is missed again** (retrieved against random +0.99 [−0.33, +2.34] on 142 sentences), so tuning stops for Review 1. The trained model without an example is best: 57.36 against 55.03 untuned (+2.34 [+1.95, +2.72]). It is now used whenever no example is used. A perfect gate would add 0.93 on `val`. Decision needed: what the gate shows in Review 1.
 - SPEC-005: Amit approved one retraining (`lora-r2`) with the examples the retriever really finds, and a conditional fallback change.
 - **SPEC-005 Task 4: the pass rule is not met.** On 142 `val` sentences with a close example, retrieved beats random by +1.98 [−0.71, +4.59], not significant. On all 2,000, the trained model without an example is best (56.60, untuned 55.03, +1.57 [+1.21, +1.91]) and examples lower it to 52.38. Gate work waits for Amit's decision. Details: `specs/active/005-context-lora/results.md`.
 - README brought up to date; it is now updated together with this file.

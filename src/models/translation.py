@@ -1,8 +1,8 @@
 """English to Kannada translation with an optional retrieved example (SPEC-005).
 
-One model with the LoRA adapter attached: the adapter is on when an example is used and
-off otherwise, so without an example the output is the untuned model's. The adapter is
-never merged. Importing this module does not load torch or a model.
+One model with the LoRA adapter attached. The adapter is on with and without an example; it
+is off, giving the untuned model, for sentences with a placeholder and when `untuned` is
+asked for. The adapter is never merged. Importing this module does not load torch or a model.
 """
 import os
 from contextlib import nullcontext
@@ -48,7 +48,7 @@ class TranslationService:
                    IndicProcessor(inference=False))
 
     def translate(self, text: str, matches: list[dict] = []) -> str:
-        """An empty list of matches means baseline translation."""
+        """An empty list of matches means translation without an example."""
         return self.translate_batch([text], [matches])[0]
 
     def fitting(self, text: str, matches: list[dict]) -> list[dict]:
@@ -63,16 +63,18 @@ class TranslationService:
             self.builder.clear()
 
     def translate_batch(self, texts: list[str], matches: list[list[dict]],
-                        batch_size: int = BATCH_SIZE, force_adapter: bool = False) -> list[str]:
-        """Translations in the order of `texts`; empty text gives "". `force_adapter`
-        keeps the adapter on without examples, except for sentences with a placeholder."""
+                        batch_size: int = BATCH_SIZE, untuned: bool = False) -> list[str]:
+        """Translations in the order of `texts`; empty text gives "". `untuned` switches the
+        adapter off for every sentence and allows no matches."""
         self.builder.clear()
         if len(texts) != len(matches):
             raise ValueError("texts and matches must have the same length")
-        self._check_adapter(force_adapter or any(matches))
+        if untuned and any(matches):
+            raise ValueError("the untuned model does not use examples")
+        self._check_adapter(any(matches))
         used = [self.fitting(t, m) for t, m in zip(texts, matches)]
-        adapter = [bool(u) or (force_adapter and not self.builder.has_placeholder(t))
-                   for t, u in zip(texts, used)]
+        adapter = [self.has_adapter and not untuned and not self.builder.has_placeholder(t)
+                   for t in texts]
         results = [""] * len(texts)
         # The adapter switch covers a whole batch, so each group is batched on its own.
         for adapter_on in (False, True):

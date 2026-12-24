@@ -1,0 +1,94 @@
+{
+ "status": "completed",
+ "mode": "smoke",
+ "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+ "seed": 42,
+ "settings": {
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "out_proj"
+  ],
+  "lr": 0.0002,
+  "epochs": 3,
+  "batch": 16,
+  "micro_batch": 8,
+  "optimizer": "AdamW",
+  "max_len": 256,
+  "weights": "float32",
+  "autocast": "bfloat16",
+  "close": 0.5,
+  "retrieved_per_control": 18,
+  "source_lang": "eng_Latn",
+  "target_lang": "kan_Knda"
+ },
+ "rows": {
+  "retrieved": 18470,
+  "random": 1012,
+  "none": 1018
+ },
+ "rows_used": 20500,
+ "validation_rows": 200,
+ "data": {
+  "manifest": "data\\manifests\\review1.json",
+  "manifest_sha256": "2381882d92c22c21ef3194b4eaede3c8159bcc1755999d6e88905e627d8082a0",
+  "train": "data\\processed\\examples\\train.jsonl",
+  "train_sha256": "2ee9cd20eb2b5ae04b8cdd637e67c1d1805589ebca5feabfc8f117f397b51e26",
+  "train_record": {
+   "split": "train",
+   "split_sha256": "2b477442668531eccfac71d89c45912ca91e76ea38b70238db06bd862dbed8b2",
+   "rows": 22000,
+   "k": 5,
+   "tm": {
+    "tm.db": "deb2e95a023c3148d0555529f8945ca1c0deb4997c3af7e9ed5801f3ec71334d",
+    "tm.index": "4fa7bf5093fac5d500969dda5c304c3467f69f0e0c5406c41b970b546dcb4f99"
+   },
+   "retriever": {
+    "floor": 0.5,
+    "pool": 50,
+    "weights": {
+     "dense_score": 1.0,
+     "lexical_overlap": 1.0,
+     "number_match": 1.0,
+     "name_match": 1.0,
+     "length_ratio": 1.0
+    }
+   }
+  },
+  "val": "data\\processed\\examples\\val.jsonl",
+  "val_sha256": "5e9672707e642c55bfe2ed64ff4da76c0badde34c0c4ebd4724e5852e663e1f6"
+ },
+ "code_commit": "8cbcf54c11d18e339ca3e72dbce452c82ee71eee",
+ "uncommitted_changes": false,
+ "versions": {
+  "python": "3.11.9",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.49.0",
+  "peft": "0.22.0",
+  "IndicTransToolkit": "1.1.1+pure",
+  "accelerate": "1.16.0",
+  "sacrebleu": "2.6.0"
+ },
+ "hardware": {
+  "platform": "Windows-10-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+  "device": "cuda",
+  "ram_gb": 16.6,
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "gpu_gb": 8.5
+ },
+ "peak_gb": 4.656,
+ "peak_reserved_gb": 4.939,
+ "train_seconds": 16.9,
+ "smoke": {
+  "peak_gb": 4.656,
+  "seconds_per_step": 0.3755,
+  "validation_seconds": 2.06,
+  "full_run_steps": 3846,
+  "estimated_minutes": 24.17425
+ }
+}

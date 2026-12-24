@@ -76,11 +76,20 @@ def queued(service):
     return service.processor._placeholder_entity_maps.qsize()
 
 
-def test_no_matches_turns_the_adapter_off():
+def test_no_matches_keeps_the_adapter_on():
     service = make_service()
-    service.translate("Gate 12:34 is open.")
+    service.translate("The gate is open.")
+    [(on, sources)] = service.model.calls
+    assert on and "###" not in sources[0]
+
+
+def test_untuned_turns_the_adapter_off_and_allows_no_matches():
+    service = make_service()
+    service.translate_batch(["One.", "Two."], [[], []], untuned=True)
     assert [on for on, _ in service.model.calls] == [False]
     assert service.model.on
+    with pytest.raises(ValueError):
+        service.translate_batch(["One."], [[match()]], untuned=True)
 
 
 def test_a_used_example_turns_the_adapter_on():
@@ -90,12 +99,12 @@ def test_a_used_example_turns_the_adapter_on():
     assert on and "###" in sources[0]
 
 
-def test_an_example_that_does_not_fit_turns_the_adapter_off():
+def test_an_example_that_does_not_fit_is_left_out():
     service = make_service()
     assert service.fitting("Hello there.", [TOO_LONG]) == []
     service.translate("Hello there.", [TOO_LONG])
     [(on, sources)] = service.model.calls
-    assert not on and "###" not in sources[0]
+    assert on and "###" not in sources[0]
 
 
 def test_fitting_returns_what_translate_uses_and_leaves_no_map():
@@ -119,22 +128,17 @@ def test_a_mixed_batch_keeps_its_order():
     assert out[7] == ""
     on = [s for flag, batch in service.model.calls if flag for s in batch]
     off = [s for flag, batch in service.model.calls if not flag for s in batch]
-    assert len(on) == 2 and all("###" in s for s in on)
-    assert len(off) == 5 and not any("###" in s for s in off)
+    # Odd rows go to the adapter, two of them with an example; the placeholder rows do not.
+    assert len(on) == 3 and sum("###" in s for s in on) == 2
+    assert len(off) == 4 and not any("###" in s for s in off)
     assert all(len(batch) <= 2 for _, batch in service.model.calls)
-
-
-def test_force_adapter_keeps_it_on_without_examples():
-    service = make_service()
-    service.translate_batch(["One.", "Two."], [[], []], force_adapter=True)
-    assert [on for on, _ in service.model.calls] == [True]
 
 
 def test_a_placeholder_sentence_never_reaches_the_adapter():
     service = make_service()
     assert service.fitting("Gate 12:34 is open.", [match()]) == []
     assert "12:34" in service.translate("Gate 12:34 is open.", [match()])
-    assert "12:34" in service.translate_batch(["Gate 12:34 is open."], [[]], force_adapter=True)[0]
+    assert "12:34" in service.translate("Gate 12:34 is open.")
     assert [on for on, _ in service.model.calls] == [False, False]
 
 
@@ -177,8 +181,7 @@ def test_without_an_adapter_matches_are_refused():
     assert "12:34" in service.translate("Gate 12:34 is open.")
     for call in (lambda: service.translate("Hi.", [match()]),
                  lambda: service.fitting("Hi.", [match()]),
-                 lambda: service.translate_batch(["Hi."], [[match()]]),
-                 lambda: service.translate_batch(["Hi."], [[]], force_adapter=True)):
+                 lambda: service.translate_batch(["Hi."], [[match()]])):
         with pytest.raises(ValueError):
             call()
 
@@ -252,7 +255,7 @@ SENTENCES = [
 @pytest.mark.slow
 @pytest.mark.skipif(not (ADAPTER / "adapter_model.safetensors").exists(),
                     reason="SPEC-001 rerun adapter is not on this machine")
-def test_ac4_empty_matches_give_the_untuned_output():
+def test_ac4_untuned_with_the_adapter_attached_equals_the_untuned_model():
     import gc
 
     import torch
@@ -260,9 +263,9 @@ def test_ac4_empty_matches_give_the_untuned_output():
     assert len(SENTENCES) == 50 and len(set(SENTENCES)) == 50
     empty = [[] for _ in SENTENCES]
     service = TranslationService.load(ADAPTER)
-    ours = service.translate_batch(SENTENCES, empty)
+    ours = service.translate_batch(SENTENCES, empty, untuned=True)
     # Guard against a vacuous pass: the adapter is attached and changes something.
-    adapted = service.translate_batch(SENTENCES, empty, force_adapter=True)
+    adapted = service.translate_batch(SENTENCES, empty)
     del service
     gc.collect()
     torch.cuda.empty_cache()

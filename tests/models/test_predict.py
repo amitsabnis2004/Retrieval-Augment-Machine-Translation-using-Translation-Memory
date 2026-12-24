@@ -118,7 +118,7 @@ def test_matches_and_accepted_per_system(dirs):
 
 
 def test_the_adapter_is_on_only_where_it_should_be(dirs):
-    for system, expected in (("untuned", {False}), ("adapter_none", {True}), ("retrieved", {True, False})):
+    for system, expected in (("untuned", {False}), ("adapter_none", {True}), ("retrieved", {True})):
         svc = service()
         run(dirs, system, svc=svc)
         assert {on for on, _ in svc.model.calls} == expected
