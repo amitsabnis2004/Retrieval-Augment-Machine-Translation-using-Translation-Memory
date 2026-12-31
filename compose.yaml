@@ -1,0 +1,32 @@
+# The app on the CPU: http://localhost:3000. Run setup.ps1 or setup.sh once before (README).
+name: ramt
+
+services:
+  api:
+    image: ramt-api
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    environment:
+      RAMT_COMPONENTS: ${RAMT_COMPONENTS:-real}
+      RAMT_RUN: ${RAMT_RUN:-2026-12-24-lora-r2}
+      RAMT_DEVICE: cpu
+    volumes:
+      - ./bundle:/app/bundle:ro
+      - requests:/app/data/app # the log of translated sentences; stays on this computer
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      # The service answers only after it has loaded the models.
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+
+  web:
+    image: ramt-web
+    build: { context: ., dockerfile: docker/web.Dockerfile }
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes:
+  requests:

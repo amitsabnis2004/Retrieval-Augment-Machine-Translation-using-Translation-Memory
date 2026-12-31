@@ -58,3 +58,7 @@ runs/*.log
 data/predictions/
 data/gate/
 *.joblib
+
+# Models and data for Docker (SPEC-009)
+/bundle/
+ramt-*.zip

@@ -28,6 +28,7 @@ def loads(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("RAMT_COMPONENTS", "real")
     monkeypatch.setenv("RAMT_RUN", "run-1")
+    monkeypatch.delenv("RAMT_DEVICE", raising=False)
     return calls
 
 
@@ -42,6 +43,19 @@ def test_real_components_are_loaded_from_the_run_folder(loads):
         ("translator", (run / "adapter",), {"device": "cuda"}),
         ("gate", (run / "gate", "run-1"), {}),
     ]
+
+
+def test_the_translator_can_run_on_the_cpu(loads, monkeypatch):
+    monkeypatch.setenv("RAMT_DEVICE", "cpu")
+    loader_from_env()()
+    assert loads[1][2] == {"device": "cpu"}
+
+
+def test_an_unknown_device_is_refused(loads, monkeypatch):
+    monkeypatch.setenv("RAMT_DEVICE", "gpu")
+    with pytest.raises(ValueError, match="RAMT_DEVICE"):
+        loader_from_env()()
+    assert loads == []
 
 
 def test_run_name_missing(loads, monkeypatch):
