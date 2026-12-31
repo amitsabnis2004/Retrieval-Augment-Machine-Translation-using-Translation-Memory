@@ -1,0 +1,45 @@
+{
+  "run": "2026-12-24-lora-r2",
+  "split": "val",
+  "rows": 2000,
+  "dense_threshold": 0.71,
+  "gate_threshold": 0.25,
+  "policies": {
+    "never": {
+      "file": "data\\predictions\\2026-12-24-lora-r2\\val\\policy_never.jsonl",
+      "chrfpp": 57.36378680891573,
+      "example_share": 0.0,
+      "worse_than_fallback_share": 0.0
+    },
+    "always": {
+      "file": "data\\predictions\\2026-12-24-lora-r2\\val\\policy_always.jsonl",
+      "chrfpp": 55.582191719657615,
+      "example_share": 0.837,
+      "worse_than_fallback_share": 0.2785
+    },
+    "dense": {
+      "file": "data\\predictions\\2026-12-24-lora-r2\\val\\policy_dense.jsonl",
+      "chrfpp": 57.23106361269088,
+      "example_share": 0.099,
+      "worse_than_fallback_share": 0.022
+    },
+    "rules": {
+      "file": "data\\predictions\\2026-12-24-lora-r2\\val\\policy_rules.jsonl",
+      "chrfpp": 57.36059104822196,
+      "example_share": 0.0515,
+      "worse_than_fallback_share": 0.0075
+    },
+    "learned": {
+      "file": "data\\predictions\\2026-12-24-lora-r2\\val\\policy_learned.jsonl",
+      "chrfpp": 57.363739740756195,
+      "example_share": 0.0105,
+      "worse_than_fallback_share": 0.003
+    },
+    "perfect": {
+      "file": "data\\predictions\\2026-12-24-lora-r2\\val\\policy_perfect.jsonl",
+      "chrfpp": 58.29246386166537,
+      "example_share": 0.1905,
+      "worse_than_fallback_share": 0.0
+    }
+  }
+}

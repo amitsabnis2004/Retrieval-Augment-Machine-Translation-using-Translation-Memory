@@ -1,0 +1,28 @@
+{
+  "adapter_run": "2026-12-24-lora-r2",
+  "margin": 2,
+  "model": "boosting",
+  "gate_dev_chrfpp": 50.532411682073196,
+  "uses_example": "sometimes",
+  "weights": {
+    "dense_score": 0.3401686694963808,
+    "lexical_overlap": 0.09197322710070105,
+    "number_match": 0.001498015266848508,
+    "name_match": 0.0035438504775462,
+    "length_ratio": 0.09877186749146254,
+    "score_gap": 0.3223671719027444,
+    "n_close": 0.0,
+    "query_words": 0.1416771982643165
+  },
+  "features": [
+    "dense_score",
+    "lexical_overlap",
+    "number_match",
+    "name_match",
+    "length_ratio",
+    "score_gap",
+    "n_close",
+    "query_words"
+  ],
+  "threshold": 0.25
+}

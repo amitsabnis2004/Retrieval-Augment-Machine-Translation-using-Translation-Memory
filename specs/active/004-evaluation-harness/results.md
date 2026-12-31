@@ -17,9 +17,20 @@ The scorers agree exactly on the same text. The difference is NFC normalization,
 
 | ID | Status | Evidence |
 |---|---|---|
-| AC-1 | Partly met | chrF++, BLEU with signature and METEOR run on the fixture; BERTScore is tested only with a stand-in, real run pending |
+| AC-1 | Met | chrF++, BLEU with signature and METEOR run on the fixture; real BERTScore run below |
 | AC-2 | Met | Unit test: identical text gives 100 |
 | AC-3 | Met | Unit tests; the fast bootstrap equals direct re-scoring; 2,000 sentences x 1,000 resamples in 0.6 s |
 | AC-4 | Met | Fixture run reports matched, unmatched and match share |
+
+## Real BERTScore run (2026-12-31)
+
+`bert-base-multilingual-cased` on the GPU, 2,000 `val` sentences, about 25 s per file once the model is downloaded.
+
+| System | chrF++ | BLEU | METEOR | BERTScore |
+|---|---|---|---|---|
+| Untuned model | 55.03 | 21.83 | 36.55 | 88.46 |
+| Review 1 system (trained model with the gate) | 57.36 | 24.42 | 40.09 | 89.28 |
+
+All four metrics point the same way. No interval was computed for BERTScore.
 
 Notes: METEOR is exact word matching on whitespace tokens, so punctuation stays attached to words. Rest no claim on it.

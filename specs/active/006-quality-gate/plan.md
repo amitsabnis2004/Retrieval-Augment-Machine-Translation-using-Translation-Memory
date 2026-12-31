@@ -68,9 +68,9 @@
 - `python -m src.gate.labels --run <run>` writes `data/gate/<run>/<split>.jsonl`: `id, features, chrf_with, chrf_without, usable` (the spec's `label` is derived from the two scores and δ). `usable` is `accepted` in the `retrieved` file; `features` is null for a row without matches. `chrf_*` are sentence chrF++ from SPEC-004's `sentence_chrfpp`. Add `data/gate/` to `.gitignore`.
 - `headroom(with_rows, without_rows) -> dict`: corpus chrF++ of never, always and the perfect choice, the gap to the best fixed policy, and counts of better, same and worse.
 
-- [ ] Tests: mismatched IDs raise; an unusable row takes the untuned output everywhere; `headroom` on a small hand-made case.
-- [ ] Record in `results.md`: usable share; label balance for each δ on both splits; headroom on `gate_dev` with the untuned fallback, and also with `adapter_none` as fallback. The second shows how much of the room comes from the examples and not from choosing between two models.
-- [ ] Stop rule from the spec: the perfect choice beats the best fixed policy by less than 1 chrF++ on `gate_dev`. Then stop and bring the numbers to Amit (2026-12-31: Amit approved training the Review 1 prototype anyway). Also stop if either class is under 5% of usable `gate_train` rows for every δ.
+- [x] Tests: mismatched IDs raise; an unusable row takes the untuned output everywhere; `headroom` on a small hand-made case.
+- [x] Record in `results.md`: usable share; label balance for each δ on both splits; headroom on `gate_dev` with the untuned fallback, and also with `adapter_none` as fallback. The second shows how much of the room comes from the examples and not from choosing between two models.
+- [x] Stop rule from the spec: the perfect choice beats the best fixed policy by less than 1 chrF++ on `gate_dev`. Then stop and bring the numbers to Amit (2026-12-31: Amit approved training the Review 1 prototype anyway). Also stop if either class is under 5% of usable `gate_train` rows for every δ.
 
 ### Task 3: Train, choose and compare
 
@@ -80,15 +80,15 @@
 - `python -m src.gate.train --run <run>`: fits the 2 models × 3 margins on `gate_train`, chooses model, margin and threshold on `gate_dev`, saves the gate to `runs/<run>/gate/` and the full grid to `runs/<run>/gate/grid.csv`. Add `*.joblib` to `.gitignore`.
 - `python -m src.gate.policies --run <run> --split val`: writes one SPEC-004 predictions file per policy (never, always, dense threshold chosen on `gate_dev`, rules, learned, perfect choice) from the saved translations. The learned policy must give the same decisions as `QualityGate.decide`.
 
-- [ ] Tests on made-up data: a separable set is learned; the choice uses only `gate_dev`; the tie rule; each policy picks the right output; the perfect choice is never below any other policy in mean sentence chrF++.
+- [x] Tests on made-up data: a separable set is learned; the choice uses only `gate_dev`; the tie rule; each policy picks the right output; the perfect choice is never below any other policy in mean sentence chrF++.
 - [x] `ramt-solver` reviews the choice and the leakage path (`gate_train`, `gate_dev`, `val`) before the `val` run.
 - Reporting rules, fixed on 2026-12-31 before any gate score (from the review):
   - main result: learned minus never on all 2,000 `val` sentences, with its interval, next to the share using an example;
   - compare policy files with each other, never with the raw `retrieved.jsonl` (its rejected rows hold the old fallback);
   - `gate_dev` scores choose the gate and are not quoted as a result: the choice alone can add up to about 0.4 chrF++;
   - say that never, always, the cutoffs and the perfect choice were already seen on `val` in SPEC-005; only the learned gate is new.
-- [ ] Score every policy on `val` once and compare the learned gate with each, with intervals. Report the share using an example, the share made worse than untuned, and the feature weights.
-- [ ] Write `results.md` and `report.md`. If the learned gate does not beat the best simple policy, say so plainly. The prototype may still show it, labelled as preliminary.
+- [x] Score every policy on `val` once and compare the learned gate with each, with intervals. Report the share using an example, the share made worse than untuned, and the feature weights.
+- [x] Write `results.md` and `report.md`. If the learned gate does not beat the best simple policy, say so plainly. The prototype may still show it, labelled as preliminary.
 
 ## Not in this plan (Review 2)
 

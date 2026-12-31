@@ -63,4 +63,4 @@
 ### Task 3: Check against known results
 
 - [x] Score the SPEC-001 outputs with the new command and confirm chrF++ matches the numbers in its `results.md`.
-- [ ] One BERTScore run on the GPU; write `results.md` for AC-1 to AC-4.
+- [x] One BERTScore run on the GPU; write `results.md` for AC-1 to AC-4.

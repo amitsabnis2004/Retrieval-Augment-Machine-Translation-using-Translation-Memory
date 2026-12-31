@@ -4,7 +4,7 @@ English → Kannada translation that can look up verified sentence pairs in a tr
 
 GITAM School of CSE, Bengaluru · Department of CSSE · Batch CSSE-08 · Guide: Mr. Gunti Spandan
 
-## Status (2026-12-24)
+## Status (2026-12-31)
 
 Working towards **Review 1, a working prototype, about 2026-12-31**. Day-to-day progress and decisions are in [report.md](report.md).
 
@@ -13,9 +13,9 @@ Working towards **Review 1, a working prototype, about 2026-12-31**. Day-to-day 
 | Translation memory and data | Built: 60,000 pairs, 22,000 training pairs. One quality criterion failed, see [Data](#data) |
 | Retrieval and reranking | Working on the real translation memory |
 | Translation model (LoRA) | Trained: clearly better than the untuned model, but examples do not help it |
-| Quality gate | Code ready; training waits for a decision, since examples do not help yet |
-| API and web page | Working with stand-in parts; the real model is connected last |
-| Evaluation | Scoring and significance tests ready |
+| Quality gate | First version trained. It skips almost every example: better than always using them, no better than never using them |
+| API and web page | Working with the real model, retrieval and gate |
+| Evaluation | Scoring (chrF++, BLEU, METEOR, BERTScore) and significance tests ready |
 
 ## Idea
 
@@ -57,7 +57,22 @@ So examples have an effect, but it is **not shown that they beat the untuned mod
 
 - **Fine-tuning helps:** +2.34 chrF++ (+1.95 to +2.72) over the untuned model.
 - **Retrieved examples do not help so far.** For the 142 sentences with a close example (0.75 or higher), a retrieved example against a random one gives +0.99 (−0.33 to +2.34), which is not significant, and using no example does as well. With weaker examples the score drops.
-- IndicTrans2 was itself trained on BPCC, so it has probably seen some of these sentences. FLORES-200 and IN22 will give the cleaner result in Review 2.
+
+**Quality gate on the same 2,000 sentences** ([SPEC-006](specs/active/006-quality-gate/results.md)):
+
+| Policy | chrF++ | Uses an example |
+|---|---|---|
+| Never use the example | 57.36 | 0% |
+| Always use it | 55.58 | 83.7% |
+| Similarity cutoff | 57.23 | 9.9% |
+| Hand-written rules | 57.36 | 5.2% |
+| **Learned gate** | **57.36** | **1.05%** |
+| Perfect choice (upper bound) | 58.29 | 19.1% |
+
+- **The gate avoids harmful examples:** +1.78 (+1.42 to +2.15) over always using them.
+- **It adds nothing over never using them:** 0.00 (−0.01 to +0.01). Even a perfect choice would add only 0.93, so better examples or a model that uses them better must come first.
+
+**Limit of all these scores:** IndicTrans2 was itself trained on BPCC, so it has probably seen some of these sentences. FLORES-200 and IN22 will give the cleaner result in Review 2.
 
 ## Data
 
@@ -123,14 +138,18 @@ $env:PYTHONHASHSEED = 0
 python -m src.data.build --scale review1 --light      # data, translation memory, index (about 16 min)
 python -m src.data.verify --scale review1             # check the build
 python -m src.models.examples --splits train gate_train gate_dev val
-python -m src.models.train --run <name>               # about 5 min on an RTX 5060 Laptop
+python -m src.models.train --run <name>               # about 22 min on an RTX 5060 Laptop
 python -m src.models.predict --run <date>-<name> --split val --system retrieved
+python -m src.gate.labels --run <date>-<name>         # gate: labels, training, comparison
+python -m src.gate.train --run <date>-<name>
+python -m src.gate.policies --run <date>-<name> --split val
 python -m pytest tests spikes/001 -q -m "not slow"
 ```
 
-Web page with stand-in parts:
+Web page. It needs the built data and the trained weights, which are not in the repository; without the first line it runs with stand-in parts:
 
 ```powershell
+$env:RAMT_COMPONENTS = "real"; $env:RAMT_RUN = "2026-12-24-lora-r2"
 python -m uvicorn src.app.main:app --port 8000
 cd frontend; npm install; npm run build; npm start    # in a second terminal
 ```
