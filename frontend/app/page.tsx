@@ -80,7 +80,7 @@ export default function Page() {
                 checked={compare}
                 onChange={(event) => setCompare(event.target.checked)}
               />
-              Compare with baseline
+              Also translate without examples
             </label>
           </div>
           <p className="hint">Ctrl + Enter also translates.</p>
@@ -108,10 +108,11 @@ function Decision({ result }: { result: Translation }) {
   const used = result.used_retrieval;
   const found = result.matches.length;
   const accepted = result.matches.filter((match) => match.accepted).length;
+  // The response does not say whether the gate or the translator left the examples out.
   const reason = used
     ? `${accepted} of ${found} retrieved examples were given to the translator.`
     : found > 0
-      ? `The gate accepted 0 of ${found} retrieved examples.`
+      ? `None of the ${found} retrieved examples was given to the translator. Either the gate did not accept one, or the model could not take it with this sentence (for example, it is too long, or the sentence contains a long number, date, email or link).`
       : result.warning
         ? "No examples were available."
         : "No similar examples were found.";
@@ -141,7 +142,7 @@ function Result({ source, compared, result }: { source: string; compared: boolea
         </div>
         {compared && result.baseline_text !== null && (
           <div className="baseline">
-            <h3>Baseline (no examples)</h3>
+            <h3>Without examples (same model, no example)</h3>
             <p lang="kn" className="kannada">{result.baseline_text}</p>
             {!result.used_retrieval && <p className="muted">Same as the result, because no examples were used.</p>}
           </div>

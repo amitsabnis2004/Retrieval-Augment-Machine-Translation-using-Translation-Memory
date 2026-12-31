@@ -20,7 +20,11 @@ class Gate(Protocol):
 
 class Translator(Protocol):
     def translate(self, text: str, matches: list[dict] = []) -> str:
-        """An empty list of matches means baseline translation."""
+        """An empty list of matches means translation without an example."""
+        ...
+
+    def fitting(self, text: str, matches: list[dict]) -> list[dict]:
+        """The matches `translate` would really use."""
         ...
 
 

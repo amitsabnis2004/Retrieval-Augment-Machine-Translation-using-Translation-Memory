@@ -1,7 +1,8 @@
 """Stand-ins for the models, so the API and UI can be built without them.
 
 Words in the input reach the UI states, in any letter case: "skip" returns only matches
-below the gate threshold, "nomatch" returns none, "fail" makes retrieval raise.
+below the gate threshold, "nomatch" returns none, "fail" makes retrieval raise, "toolong"
+makes the translator take no example.
 """
 from src.app.contracts import Components
 from src.app.gate import ThresholdGate
@@ -36,6 +37,9 @@ class StubTranslator:
         if matches:
             return f"[ಸ್ಟಬ್] {len(matches)} ಉದಾಹರಣೆಗಳೊಂದಿಗೆ ಅನುವಾದ: {text}"
         return f"[ಸ್ಟಬ್] ಉದಾಹರಣೆಗಳಿಲ್ಲದ ಅನುವಾದ: {text}"
+
+    def fitting(self, text: str, matches: list[dict]) -> list[dict]:
+        return [] if "toolong" in text.lower() else matches
 
 
 def stub_components() -> Components:

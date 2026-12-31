@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.app.contracts import Components, GateDecision
+from src.app.real import real_components
 from src.app.request_log import RequestLog
 from src.app.schemas import HealthResponse, MatchOut, TranslateRequest, TranslateResponse
 from src.app.stubs import stub_components
@@ -19,7 +20,7 @@ from src.app.stubs import stub_components
 log = logging.getLogger(__name__)
 
 FRONTEND_ORIGIN = "http://localhost:3000"
-RETRIEVAL_WARNING = "Retrieval failed, so this is the baseline translation."
+RETRIEVAL_WARNING = "Retrieval failed, so the sentence was translated without examples."
 
 
 def create_app(load: Callable[[], Components],
@@ -62,8 +63,10 @@ def create_app(load: Callable[[], Components],
             warning = RETRIEVAL_WARNING
 
         selected = decision.selected if decision.use_context else []
-        used = bool(selected)
         with gpu:
+            # Inside the lock: fitting shares the translator's placeholder queue.
+            selected = parts.translator.fitting(text, selected)
+            used = bool(selected)
             translated = parts.translator.translate(text, selected)
         baseline = None
         if not used:
@@ -97,9 +100,11 @@ def create_app(load: Callable[[], Components],
 
 def loader_from_env() -> Callable[[], Components]:
     name = os.environ.get("RAMT_COMPONENTS", "stub")
-    if name != "stub":
-        raise ValueError(f"RAMT_COMPONENTS={name!r} is not supported; the only value is 'stub'")
-    return stub_components
+    if name == "stub":
+        return stub_components
+    if name == "real":
+        return real_components
+    raise ValueError(f"RAMT_COMPONENTS={name!r} is not supported; use 'stub' or 'real'")
 
 
 app = create_app(loader_from_env())

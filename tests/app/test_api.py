@@ -4,7 +4,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from src.app.contracts import Components
+from src.app.contracts import Components, GateDecision
 from src.app.gate import ThresholdGate
 from src.app.main import create_app, loader_from_env
 
@@ -30,16 +30,27 @@ class Retriever:
 
 
 class Translator:
-    def __init__(self, delay=0.0):
+    def __init__(self, delay=0.0, takes=None):
         self.calls, self.delay = [], delay
+        self.fitting_calls, self.takes = [], takes
         self.active = self.max_active = 0
+        self.log = []
 
-    def translate(self, text, matches=[]):
-        self.calls.append((text, list(matches)))
+    def fitting(self, text, matches):
+        self.fitting_calls.append((text, list(matches)))
+        self._busy("fitting")
+        return list(matches)[:self.takes]
+
+    def _busy(self, name):
+        self.log.append((name, threading.get_ident()))
         self.active += 1
         self.max_active = max(self.max_active, self.active)
         time.sleep(self.delay)
         self.active -= 1
+
+    def translate(self, text, matches=[]):
+        self.calls.append((text, list(matches)))
+        self._busy("translate")
         return f"ಅನುವಾದ {len(matches)}"
 
 
@@ -104,7 +115,7 @@ def test_retrieval_failure_falls_back_to_baseline():
     assert translator.calls == [("Hello", [])]
     assert body["used_retrieval"] is False
     assert body["matches"] == []
-    assert body["warning"]
+    assert "without examples" in body["warning"]
 
 
 @pytest.mark.parametrize("text", ["", "   \n\t ", "a" * 1001])
@@ -164,6 +175,42 @@ def test_translator_calls_never_overlap():
             thread.join()
     assert codes == [200] * 4
     assert translator.max_active == 1
+    # fitting and its translate share one lock block: no other request comes between them.
+    for first, second in zip(translator.log[::2], translator.log[1::2]):
+        assert (first[0], second[0]) == ("fitting", "translate")
+        assert first[1] == second[1]
+
+
+def test_example_that_does_not_fit_is_not_accepted():
+    translator = Translator(takes=0)
+    with client(translator=translator) as c:
+        body = post(c, compare=True).json()
+    assert [m["source_text"] for m in translator.fitting_calls[0][1]] == ["source 1"]
+    assert translator.calls == [("Hello", [])]
+    assert body["used_retrieval"] is False
+    assert [m["accepted"] for m in body["matches"]] == [False, False]
+    assert body["baseline_text"] == body["translated_text"]
+
+
+def test_only_the_examples_that_fit_are_accepted():
+    translator = Translator(takes=1)
+    with client(Retriever(scores=(0.9, 0.8)), translator) as c:
+        body = post(c).json()
+    assert [m["accepted"] for m in body["matches"]] == [True, False]
+    assert body["used_retrieval"] is True
+    assert len(translator.calls[0][1]) == 1
+
+
+def test_gate_probability_is_returned_when_the_example_does_not_fit():
+    class Gate:
+        def decide(self, text, matches):
+            return GateDecision(True, 0.8, matches[:1])
+
+    parts = Components(Retriever(), Gate(), Translator(takes=0))
+    with TestClient(create_app(lambda: parts, log_path=None)) as c:
+        body = post(c).json()
+    assert body["gate_probability"] == 0.8
+    assert body["used_retrieval"] is False
 
 
 def test_unwritable_log_still_translates(tmp_path):
@@ -184,6 +231,6 @@ def test_cors_allows_only_the_frontend():
 def test_components_from_env(monkeypatch):
     monkeypatch.delenv("RAMT_COMPONENTS", raising=False)
     assert loader_from_env()().translator
-    monkeypatch.setenv("RAMT_COMPONENTS", "real")
-    with pytest.raises(ValueError, match="RAMT_COMPONENTS.*stub"):
+    monkeypatch.setenv("RAMT_COMPONENTS", "fake")
+    with pytest.raises(ValueError, match="RAMT_COMPONENTS.*stub.*real"):
         loader_from_env()

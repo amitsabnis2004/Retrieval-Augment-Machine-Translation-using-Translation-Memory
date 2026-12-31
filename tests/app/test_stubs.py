@@ -44,3 +44,12 @@ def test_fail_makes_retrieval_raise(text):
     assert body["used_retrieval"] is False
     assert body["matches"] == []
     assert body["warning"]
+
+
+def test_toolong_returns_no_example_that_fits():
+    body = post("A TooLong sentence")
+    assert body["used_retrieval"] is False
+    assert body["matches"]
+    assert not any(m["accepted"] for m in body["matches"])
+    assert body["baseline_text"] == body["translated_text"]
+    assert body["warning"] is None
