@@ -6,7 +6,7 @@ GITAM School of CSE, Bengaluru · Department of CSSE · Batch CSSE-08 · Guide: 
 
 ## Status (2026-12-31)
 
-Working towards **Review 1, a working prototype, about 2026-12-31**. Day-to-day progress and decisions are in [report.md](report.md).
+**Review 1, the working prototype, was held on 2026-12-31** and is on `main` with the tag `review-1-demo`. Work towards **Review 2, the final system**, happens on `review-2`. Day-to-day progress and decisions are in [report.md](report.md).
 
 | Part | State |
 |---|---|
@@ -236,7 +236,7 @@ Tests: `python -m pytest tests spikes/001 -q -m "not slow"`
 ## Working on the project
 
 1. Pick a spec in `specs/active/` and get it approved before writing code.
-2. Work on `review-1`; `main` holds reviewed, working code. `review-2` starts after Review 1 is merged.
+2. Work on `review-2`; `main` holds reviewed, working code. The Review 1 version has the tag `review-1-demo`.
 3. Do not commit corpora, indexes or model weights.
 
 ## Team

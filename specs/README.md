@@ -31,7 +31,7 @@ Novelty: a **learned quality gate** that decides, per sentence, whether retrieve
 
 These are this semester's two implementation reviews. `docs/review1` and `docs/review2` are last semester's planning reviews.
 
-**Review 1 (about 2026-12-31), working prototype:** English in, Kannada out, in the web page, with the gate visibly using or skipping examples.
+**Review 1 (held 2026-12-31), working prototype:** English in, Kannada out, in the web page, with the gate visibly using or skipping examples.
 **Review 2, final system:** fully fine-tuned model, retrained gate and measured evidence for the novelty.
 
 | Spec | Review 1 scope | Due | Review 2 scope | Due |
@@ -55,7 +55,7 @@ These are this semester's two implementation reviews. `docs/review1` and `docs/r
 | Branch | Holds |
 |---|---|
 | `main` | Reviewed, working code only |
-| `review-1` | Prototype work, branched from `main` |
-| `review-2` | Created from `main` after `review-1` is merged and tagged `review-1-demo` |
+| `review-1` | Prototype work, merged into `main` on 2026-12-31 (tag `review-1-demo`) |
+| `review-2` | Current work, created from `main` after that merge |
 
 Branches follow one another so that Review 2 builds on the prototype. A fix needed for the Review 1 demo after the merge goes to `main` and is merged into `review-2`.

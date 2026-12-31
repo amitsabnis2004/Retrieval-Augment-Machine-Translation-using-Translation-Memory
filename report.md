@@ -15,7 +15,8 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | SPEC-005 | **Review 1 scope done** (AC-1, AC-4): model trained (`lora-r2`). It is better than the untuned model, but examples do not help it |
 | SPEC-006 | **Review 1 scope done:** first gate trained. It beats always using examples and ties with never using them |
 | SPEC-007 | Draft (Review 2) |
-| Review 1 date | About 2026-12-31 (3 weeks from 2026-12-10) |
+| Review 1 | **Held on 2026-12-31**, merged into `main` and tagged `review-1-demo` |
+| Review 2 | Started on branch `review-2`; date and plan still open |
 
 ## Waiting on the user
 
@@ -38,7 +39,11 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-005 and SPEC-006: approved (2026-12-24)
 - [x] SPEC-005 and SPEC-006: plans accepted (2026-12-24): one example per sentence, train on examples scoring 0.75 or higher
 - [x] SPEC-005: placeholder fix approved (2026-12-24)
-- [ ] Agree a smaller Review 1 scope
+- [ ] Review 1: the panel's feedback
+- [ ] Review 2: date
+- [ ] Review 2: size and sources of the translation memory (500,000 is out of reach without Samanantar)
+- [ ] Review 2: how to make the retrieved examples useful
+- [x] Agree a smaller Review 1 scope (closed: the review has been held)
 - [x] Review 1 date (about 2026-12-31)
 
 ## SPEC-001 tasks
@@ -56,6 +61,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-31
+- **Review 1 held.** `review-1` was merged into `main` (pull request 1), tagged `review-1-demo`, and `review-2` was created from it. Next: the panel's feedback and the Review 2 plan.
 - **SPEC-005 AC-4 passes with the final model:** with the training switched off, 50 of 50 sentences are identical to a separately loaded untuned model. The Review 1 scope of SPEC-005 is done.
 - **Base model with the TM measured:** 29.09 chrF++ against 55.03 without it. The untuned model translates the example along with the sentence, so it cannot use examples in this form. The trained model loses only 1.78. The README now compares both models with and without the TM.
 - Documentation checked against the result files: all README numbers match. The README now has full steps to run the web page and to rebuild everything; outdated status lines in this file, `specs/README.md` and the SPEC-005 results are corrected.
