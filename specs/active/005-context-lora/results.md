@@ -4,12 +4,13 @@
 |---|---|---|
 | AC-1 | Met | Input review and both trial runs passed: Task 3 below |
 | AC-2, AC-3 | Review 2 | |
-| AC-4 | Met with the SPEC-001 adapter; repeat with the trained one | Below |
+| AC-4 | Met with the final model `lora-r2` (2026-12-31) and with the SPEC-001 adapter | Task 1 below |
 
 ## Task 1: context builder and translation service (2026-12-24)
 
 - `python -m pytest tests/models -q -m "not slow"`: 40 passed.
 - **AC-4:** `python -m pytest tests/models/test_translation.py -m slow`: 50 of 50 sentences identical to a separately loaded untuned model. With the adapter forced on the outputs differ, so the check is not empty.
+- **AC-4 with the final model (2026-12-31):** the same test with the `lora-r2` adapter passes too, 50 of 50 identical. It now covers both adapters.
 - Same model input as the SPEC-001 code for all 600 held-out rows (reported by the worker; one-off script, not kept).
 - Peak GPU memory 0.77 GB. About 0.3 s per sentence without an example and 0.5 s with one; 0.1 s in batches of 8.
 

@@ -12,7 +12,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | SPEC-008 | **Review 1 scope done:** API and web page work with the real model, retriever and gate |
 | SPEC-004 | **Review 1 scope done:** AC-1 to AC-4 met |
 | SPEC-003 | In progress: works on the real translation memory; CPU latency left |
-| SPEC-005 | Review 1 model trained (`lora-r2`): better than the untuned model, but examples do not help it |
+| SPEC-005 | **Review 1 scope done** (AC-1, AC-4): model trained (`lora-r2`). It is better than the untuned model, but examples do not help it |
 | SPEC-006 | **Review 1 scope done:** first gate trained. It beats always using examples and ties with never using them |
 | SPEC-007 | Draft (Review 2) |
 | Review 1 date | About 2026-12-31 (3 weeks from 2026-12-10) |
@@ -56,6 +56,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-31
+- **SPEC-005 AC-4 passes with the final model:** with the training switched off, 50 of 50 sentences are identical to a separately loaded untuned model. The Review 1 scope of SPEC-005 is done.
 - **Base model with the TM measured:** 29.09 chrF++ against 55.03 without it. The untuned model translates the example along with the sentence, so it cannot use examples in this form. The trained model loses only 1.78. The README now compares both models with and without the TM.
 - Documentation checked against the result files: all README numbers match. The README now has full steps to run the web page and to rebuild everything; outdated status lines in this file, `specs/README.md` and the SPEC-005 results are corrected.
 - **The prototype works end to end.** The web page translates with the real model, retriever and gate; 61 checked sentences match the evaluation files exactly. Start commands and demo sentences: `specs/active/008-api-web-ui/results.md`.

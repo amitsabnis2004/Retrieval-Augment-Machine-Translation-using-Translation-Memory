@@ -9,7 +9,9 @@ from IndicTransToolkit import IndicProcessor
 from src.models.translation import TranslationService
 
 ROOT = Path(__file__).resolve().parents[2]
-ADAPTER = ROOT / "spikes" / "001" / "out" / "rerun" / "A"
+# The Review 1 model, and the SPEC-001 one this check was written with.
+ADAPTERS = {"lora-r2": ROOT / "runs" / "2026-12-24-lora-r2" / "adapter",
+            "spec-001": ROOT / "spikes" / "001" / "out" / "rerun" / "A"}
 
 
 class Batch(dict):
@@ -254,16 +256,17 @@ SENTENCES = [
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not (ADAPTER / "adapter_model.safetensors").exists(),
-                    reason="SPEC-001 rerun adapter is not on this machine")
-def test_ac4_untuned_with_the_adapter_attached_equals_the_untuned_model():
+@pytest.mark.parametrize("name", list(ADAPTERS))
+def test_ac4_untuned_with_the_adapter_attached_equals_the_untuned_model(name):
+    if not (ADAPTERS[name] / "adapter_model.safetensors").exists():
+        pytest.skip(f"the {name} adapter is not on this machine")
     import gc
 
     import torch
 
     assert len(SENTENCES) == 50 and len(set(SENTENCES)) == 50
     empty = [[] for _ in SENTENCES]
-    service = TranslationService.load(ADAPTER)
+    service = TranslationService.load(ADAPTERS[name])
     ours = service.translate_batch(SENTENCES, empty, untuned=True)
     # Guard against a vacuous pass: the adapter is attached and changes something.
     adapted = service.translate_batch(SENTENCES, empty)
