@@ -38,6 +38,10 @@ Sentences for a demo:
 
 The gate uses an example in about 1% of sentences, so most typed sentences show "Examples skipped". Its threshold is 0.25, so a probability of 0.36 counts as yes. The examples are ordered by six signals together, so the accepted one need not have the highest score.
 
+## Fix: page address (2026-12-31)
+
+The service refused the page when it was opened as `http://127.0.0.1:3000`, and the page reported "No answer". It now accepts `localhost` and `127.0.0.1` on port 3000 and still refuses every other address (`tests/app/test_api.py`). This widens the rule in plan Task 2, which named `localhost` only.
+
 ## Browser check with stand-in parts (2026-12-24)
 
 Edge, driven by a script, at 1366×768 and 390 px wide. Screenshots are in [screenshots/](screenshots/).

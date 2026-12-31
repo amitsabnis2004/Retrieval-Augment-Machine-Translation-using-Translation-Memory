@@ -220,12 +220,18 @@ def test_unwritable_log_still_translates(tmp_path):
     assert response.json()["translated_text"] == "ಅನುವಾದ 1"
 
 
-def test_cors_allows_only_the_frontend():
+@pytest.mark.parametrize("origin, allowed", [
+    ("http://localhost:3000", True), ("http://127.0.0.1:3000", True),
+    ("http://example.com", False), ("http://localhost:3001", False), ("http://192.168.1.5:3000", False)])
+def test_cors_allows_only_the_page_on_this_computer(origin, allowed):
+    ask = {"Origin": origin, "Access-Control-Request-Method": "POST",
+           "Access-Control-Request-Headers": "content-type"}
     with client() as c:
-        allowed = c.get("/health", headers={"Origin": "http://localhost:3000"})
-        other = c.get("/health", headers={"Origin": "http://example.com"})
-    assert allowed.headers["access-control-allow-origin"] == "http://localhost:3000"
-    assert "access-control-allow-origin" not in other.headers
+        before = c.options("/translate", headers=ask)  # what a browser asks before it translates
+        plain = c.get("/health", headers={"Origin": origin})
+    assert before.status_code == (200 if allowed else 400)
+    for response in (before, plain):
+        assert response.headers.get("access-control-allow-origin") == (origin if allowed else None)
 
 
 def test_components_from_env(monkeypatch):

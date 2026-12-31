@@ -19,7 +19,8 @@ from src.app.stubs import stub_components
 
 log = logging.getLogger(__name__)
 
-FRONTEND_ORIGIN = "http://localhost:3000"
+# The page on this computer, under both of its names. A browser treats them as different sites.
+FRONTEND_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
 RETRIEVAL_WARNING = "Retrieval failed, so the sentence was translated without examples."
 
 
@@ -35,7 +36,7 @@ def create_app(load: Callable[[], Components],
 
     app = FastAPI(title="RAMT", lifespan=lifespan)
     app.state.components = None
-    app.add_middleware(CORSMiddleware, allow_origins=[FRONTEND_ORIGIN],
+    app.add_middleware(CORSMiddleware, allow_origins=FRONTEND_ORIGINS,
                        allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
     request_log = None if log_path is None else RequestLog(log_path)
     gpu = threading.Lock()  # one GPU: translator calls must not overlap

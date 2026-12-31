@@ -58,6 +58,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-31
+- Fixed: opened as `http://127.0.0.1:3000`, the page said "No answer from the translation API", because the service accepted only `http://localhost:3000`. Both addresses work now; all others are still refused.
 - **SPEC-009: the app runs with Docker, without a GPU.** From a fresh clone and the two model files, 61 of 61 `val` sentences give the same translation and gate decision as the saved GPU results, in about 1 s each. All steps are in `setup.md`. Still to do: a test on a second computer.
 - SPEC-009 approved by Amit: run the app on other computers with Docker, on `review-1` only. Measured first: without a GPU the whole system takes about 1 s per sentence and gives the same result on 26 of 26 sentences.
 - **SPEC-005 AC-4 passes with the final model:** with the training switched off, 50 of 50 sentences are identical to a separately loaded untuned model. The Review 1 scope of SPEC-005 is done.

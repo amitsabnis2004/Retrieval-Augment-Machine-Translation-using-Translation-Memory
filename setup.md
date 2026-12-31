@@ -125,7 +125,7 @@ docker compose down --rmi all --volumes
 | "port is already allocated" or "address already in use" | Another program uses port 3000 or 8000. Stop it, then start again |
 | The page says the models are not loaded | Run step 5, then `docker compose down` and `docker compose up`. Details: `docker compose logs api` |
 | The app stops while loading, or is very slow | Docker has too little memory. Close other programs, or give Docker at least 4 GB |
-| The page does not reach the service | Open `http://localhost:3000`, not `127.0.0.1` or another computer's address: only this address is allowed |
+| "No answer from the translation API" | Open `http://localhost:3000` on the computer that runs the app; another computer's address is not allowed. If it still fails, check that `docker compose ps` shows both parts as `Up` |
 
 To check the service itself, open http://localhost:8000/health. It must show `"models_loaded":true`.
 
