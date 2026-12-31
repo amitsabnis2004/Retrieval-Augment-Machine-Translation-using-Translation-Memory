@@ -55,7 +55,7 @@ So examples have an effect, but it is **not shown that they beat the untuned mod
 | Trained, random example | 52.47 | 55.60 | 22.63 | 37.58 |
 | Trained, retrieved example | 52.38 | 55.14 | 22.39 | 38.47 |
 
-- **Fine-tuning helps:** +2.34 chrF++ (+1.95 to +2.72) over the untuned model.
+- **Fine-tuning helps:** +2.34 chrF++ (+1.95 to +2.72) over the untuned model. BERTScore agrees: 88.46 for the untuned model, 89.28 for the full system with the gate.
 - **Retrieved examples do not help so far.** For the 142 sentences with a close example (0.75 or higher), a retrieved example against a random one gives +0.99 (−0.33 to +2.34), which is not significant, and using no example does as well. With weaker examples the score drops.
 
 **Quality gate on the same 2,000 sentences** ([SPEC-006](specs/active/006-quality-gate/results.md)):
@@ -116,7 +116,7 @@ Specs, owners and the scope of each review are in [specs/README.md](specs/README
 
 ## Setup (Windows)
 
-Needs Python 3.11. An NVIDIA GPU is used for training.
+Needs Python 3.11. An NVIDIA GPU is needed for training and for the web page with the real model.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -129,30 +129,75 @@ Run these from the repository root. On Windows, `requirements.txt` installs a pu
 
 The [IndicTrans2 model](https://huggingface.co/ai4bharat/indictrans2-en-indic-dist-200M) is downloaded from Hugging Face and may require accepting its terms and running `hf auth login`.
 
-## Commands
+## Run the web page
 
-Run from the repository root with the virtual environment active. The BPCC and IN22 datasets need accepted terms on Hugging Face.
+It needs two things that are not in the repository: the built data (`data/tm_store/`) and a trained model (`runs/2026-12-24-lora-r2/`, with its `adapter/` folder and `gate/gate.joblib`). They are on the lead's laptop; to make your own, follow [Rebuild everything](#rebuild-everything). An NVIDIA GPU and Node.js 20.9 or newer are also needed.
 
-```powershell
-$env:PYTHONHASHSEED = 0
-python -m src.data.build --scale review1 --light      # data, translation memory, index (about 16 min)
-python -m src.data.verify --scale review1             # check the build
-python -m src.models.examples --splits train gate_train gate_dev val
-python -m src.models.train --run <name>               # about 22 min on an RTX 5060 Laptop
-python -m src.models.predict --run <date>-<name> --split val --system retrieved
-python -m src.gate.labels --run <date>-<name>         # gate: labels, training, comparison
-python -m src.gate.train --run <date>-<name>
-python -m src.gate.policies --run <date>-<name> --split val
-python -m pytest tests spikes/001 -q -m "not slow"
-```
-
-Web page. It needs the built data and the trained weights, which are not in the repository; without the first line it runs with stand-in parts:
+In a first PowerShell window, from the repository root:
 
 ```powershell
 $env:RAMT_COMPONENTS = "real"; $env:RAMT_RUN = "2026-12-24-lora-r2"
-python -m uvicorn src.app.main:app --port 8000
-cd frontend; npm install; npm run build; npm start    # in a second terminal
+.venv\Scripts\python.exe -m uvicorn src.app.main:app --port 8000
 ```
+
+In a second one:
+
+```powershell
+cd frontend
+npm install        # first time only
+npm run build      # first time, and after a change to the page
+npm start
+```
+
+Open http://localhost:3000. http://localhost:8000/health must show `"models_loaded":true`. The first translation takes about 3 seconds, later short ones under 1 second. Stop each window with Ctrl + C.
+
+| Sentence to try | What happens |
+|---|---|
+| lower the volume please | An example is used and changes the translation |
+| Drinking warm water every morning is good for health. | A similar example is found but skipped |
+| Please call 9845012345 before 12/01/2027. | Skipped; the number and date are kept |
+
+The gate uses an example in only about 1% of sentences. To see the page without data, model or GPU, leave out the `RAMT_COMPONENTS` line: it then shows placeholder text instead of translations.
+
+## Rebuild everything
+
+Run from the repository root with the virtual environment active, one step at a time. The BPCC and IN22 datasets need accepted terms on Hugging Face. Times are from an RTX 5060 Laptop (8 GB).
+
+```powershell
+$env:PYTHONHASHSEED = 0
+$env:HF_HOME = "D:\hf-cache"      # any folder for model downloads; set it if you have no D: drive
+
+# 1. Data, translation memory and search index (about 16 min), then a check of the build
+python -m src.data.build --scale review1 --light
+python -m src.data.verify --scale review1
+
+# 2. Find examples and train (about 22 min). The run is saved as runs/<date>-<name>
+python -m src.models.examples --splits train gate_train gate_dev val
+python -m src.models.train --run <name>
+
+# 3. Translate with every system
+$run = "<date>-<name>"
+foreach ($system in "adapter_none", "retrieved") {
+  foreach ($split in "gate_train", "gate_dev", "val") {
+    python -m src.models.predict --run $run --split $split --system $system
+  }
+}
+python -m src.models.predict --run $run --split gate_dev --system untuned
+python -m src.models.predict --run $run --split val --system untuned
+python -m src.models.predict --run $run --split val --system random
+
+# 4. Label, train and compare the gate
+python -m src.gate.labels --run $run
+python -m src.gate.train --run $run
+python -m src.gate.policies --run $run --split val
+
+# 5. Scores of one system, and a comparison of two with 95% intervals
+$val = "data/predictions/$run/val"
+python -m src.evaluation score "$val/policy_learned.jsonl" --name <result-name> --bertscore --device cuda
+python -m src.evaluation compare "$val/policy_learned.jsonl" "$val/policy_never.jsonl"
+```
+
+Tests: `python -m pytest tests spikes/001 -q -m "not slow"`
 
 ## Repository
 

@@ -21,7 +21,7 @@ Novelty: a **learned quality gate** that decides, per sentence, whether retrieve
 
 | Spec | Final status | Date | Note |
 |---|---|---|---|
-| [001 Context injection spike](archive/001-context-injection-spike/spec.md) | done | 2026-12-24 | Examples go into the source text (option A); without an example the untuned model translates |
+| [001 Context injection spike](archive/001-context-injection-spike/spec.md) | done | 2026-12-24 | Examples go into the source text (option A). Fallback since 2026-12-24: the trained model without an example |
 
 ## Order
 

@@ -2,7 +2,7 @@
 
 | AC | State | Evidence |
 |---|---|---|
-| AC-1 | Not started | Needs the real data build |
+| AC-1 | Met | Input review and both trial runs passed: Task 3 below |
 | AC-2, AC-3 | Review 2 | |
 | AC-4 | Met with the SPEC-001 adapter; repeat with the trained one | Below |
 

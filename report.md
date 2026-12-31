@@ -7,8 +7,8 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 | Area | State |
 |---|---|
 | Environment | Done. Python 3.11 venv, CUDA on RTX 5060, IndicTrans2 and LaBSE downloaded to `D:\hf-cache` |
-| SPEC-001 Context injection spike | **Done** and archived: examples go into the source text (option A); without an example the untuned model translates |
-| SPEC-002 Data and TM | In progress: Tasks 1 to 7 done. Samanantar and MASSIVE dropped after two hand checks; real build done, all criteria pass except AC-5 (wrong pairs); accepted for Review 1 with that failure on record |
+| SPEC-001 Context injection spike | **Done** and archived: examples go into the source text (option A). Its fallback, the untuned model, was replaced by the trained model on 2026-12-24 |
+| SPEC-002 Data and TM | In progress: Tasks 1 to 8 done. Samanantar and MASSIVE dropped after two hand checks; real build done, all criteria pass except AC-5 (wrong pairs); accepted for Review 1 with that failure on record |
 | SPEC-008 | **Review 1 scope done:** API and web page work with the real model, retriever and gate |
 | SPEC-004 | **Review 1 scope done:** AC-1 to AC-4 met |
 | SPEC-003 | In progress: works on the real translation memory; CPU latency left |
@@ -34,7 +34,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 - [x] SPEC-002 AC-5 failed (12 of 100 TM pairs and 5 of 100 test pairs wrong): data accepted for Review 1, AC-5 stays recorded as failed (2026-12-24)
 - [x] SPEC-002 and SPEC-005: TM 60,000, train 22,000, a close example scores 0.65 or higher (2026-12-24)
 - [x] SPEC-001 AC-4: option A approved (2026-12-24)
-- [x] Fallback when the gate says no: the untuned model (2026-12-24)
+- [x] Fallback when the gate says no: the untuned model (2026-12-24; replaced the same day by the trained model without an example)
 - [x] SPEC-005 and SPEC-006: approved (2026-12-24)
 - [x] SPEC-005 and SPEC-006: plans accepted (2026-12-24): one example per sentence, train on examples scoring 0.75 or higher
 - [x] SPEC-005: placeholder fix approved (2026-12-24)
@@ -56,6 +56,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-31
+- Documentation checked against the result files: all README numbers match. The README now has full steps to run the web page and to rebuild everything; outdated status lines in this file, `specs/README.md` and the SPEC-005 results are corrected.
 - **The prototype works end to end.** The web page translates with the real model, retriever and gate; 61 checked sentences match the evaluation files exactly. Start commands and demo sentences: `specs/active/008-api-web-ui/results.md`.
 - **SPEC-006: the first learned gate is trained and scored.** On 2,000 `val` sentences it scores 57.36: the same as never using an example (0.00 [−0.01, +0.01]) and better than always using one (+1.78 [+1.42, +2.15]). It uses an example in only 21 sentences. Before training, a perfect choice had 0.77 points of room on `gate_dev`, below the 1 point the stop rule asks for, so a large gain was not possible.
 - SPEC-004: real BERTScore run done: 88.46 for the untuned model, 89.28 for the Review 1 system.
