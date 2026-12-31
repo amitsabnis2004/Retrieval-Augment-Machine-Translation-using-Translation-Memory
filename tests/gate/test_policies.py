@@ -208,4 +208,4 @@ def test_end_to_end_from_examples_to_comparison(tmp_path):
         evaluation(["compare", str(folder / "retrieved.jsonl"), str(folder / f"{other}.jsonl"),
                     "--out", str(tmp_path / f"{other}.json")])
         assert (tmp_path / f"{other}.json").is_file()
-    evaluation(["compare", str(folder / "policy_learned.jsonl"), str(folder / "retrieved.jsonl")])
+    evaluation(["compare", str(folder / "policy_learned.jsonl"), str(folder / "policy_always.jsonl")])

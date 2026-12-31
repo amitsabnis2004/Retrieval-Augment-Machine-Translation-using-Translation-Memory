@@ -14,9 +14,9 @@
 
 - Review 1 covers AC-1 (met by `literature.md` and spec section 3), AC-2 and AC-4. AC-3 (all policies and ablations) and AC-5 (accept or reject) are Review 2. Review 1 numbers are preliminary.
 - `gate_train` trains, `gate_dev` chooses, `val` is scored once at the end. `test` is not read.
-- Fallback when the example is not used: the **untuned model** (adapter off).
+- Fallback when the example is not used: the **trained model without an example** (changed 2026-12-31; before: the untuned model).
 - One example per sentence in Review 1, so the gate answers yes or no. Adaptive top-k is Review 2, because three examples fit in only 46% of cases.
-- A sentence with no candidate, or whose example does not fit, uses the untuned output under **every** policy, is not a training row, and still counts in all scores.
+- A sentence with no candidate, or whose example does not fit, uses the fallback output under **every** policy, is not a training row, and still counts in all scores.
 - Fixed before any score is seen:
   - margins δ tried: 0, 2, 5 (sentence chrF++); label 1 if `with − fallback > δ` (fallback: trained model without an example, changed 2026-12-31);
   - models tried: `StandardScaler` + `LogisticRegression(C=1.0, max_iter=1000)`; `GradientBoostingClassifier(n_estimators=100, max_depth=2, random_state=42)`;
@@ -81,7 +81,12 @@
 - `python -m src.gate.policies --run <run> --split val`: writes one SPEC-004 predictions file per policy (never, always, dense threshold chosen on `gate_dev`, rules, learned, perfect choice) from the saved translations. The learned policy must give the same decisions as `QualityGate.decide`.
 
 - [ ] Tests on made-up data: a separable set is learned; the choice uses only `gate_dev`; the tie rule; each policy picks the right output; the perfect choice is never below any other policy in mean sentence chrF++.
-- [ ] `ramt-solver` reviews the choice and the leakage path (`gate_train`, `gate_dev`, `val`) before the `val` run.
+- [x] `ramt-solver` reviews the choice and the leakage path (`gate_train`, `gate_dev`, `val`) before the `val` run.
+- Reporting rules, fixed on 2026-12-31 before any gate score (from the review):
+  - main result: learned minus never on all 2,000 `val` sentences, with its interval, next to the share using an example;
+  - compare policy files with each other, never with the raw `retrieved.jsonl` (its rejected rows hold the old fallback);
+  - `gate_dev` scores choose the gate and are not quoted as a result: the choice alone can add up to about 0.4 chrF++;
+  - say that never, always, the cutoffs and the perfect choice were already seen on `val` in SPEC-005; only the learned gate is new.
 - [ ] Score every policy on `val` once and compare the learned gate with each, with intervals. Report the share using an example, the share made worse than untuned, and the feature weights.
 - [ ] Write `results.md` and `report.md`. If the learned gate does not beat the best simple policy, say so plainly. The prototype may still show it, labelled as preliminary.
 
