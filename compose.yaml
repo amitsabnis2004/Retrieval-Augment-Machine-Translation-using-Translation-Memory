@@ -9,6 +9,7 @@ services:
       RAMT_COMPONENTS: ${RAMT_COMPONENTS:-real}
       RAMT_RUN: ${RAMT_RUN:-2026-12-24-lora-r2}
       RAMT_DEVICE: cpu
+      OMP_NUM_THREADS: "4" # one sentence at a time; more threads were slower
     volumes:
       - ./bundle:/app/bundle:ro
       - requests:/app/data/app # the log of translated sentences; stays on this computer
