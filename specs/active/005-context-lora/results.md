@@ -150,3 +150,24 @@ chrF++ of the retrieved example minus the other system, 95% interval:
 - **Little room for a gate:** a perfect choice per sentence between the example and the trained model alone gives 58.29, 0.93 above never using an example. The SPEC-006 stop rule asks for at least 1 point, measured on `gate_dev`. The best similarity cutoff gives nothing (57.36 at best, the same as never).
 - The largest losses and gains were read again (17 losses, 10 gains). Several are only another valid wording ("nice music": ಒಳ್ಳೆಯ or ಸುಂದರ ಸಂಗೀತ), which a single reference cannot judge.
 - Two runs were judged on the same `val` sentences, so the second result is slightly favoured. The caveats of the first run (the baseline has probably seen these sentences; few close examples) still hold.
+
+## The base model with the TM example (2026-12-31)
+
+System `untuned_retrieved`: the untuned model gets exactly the input that `retrieved` gives the trained model. Added for comparison after the Review 1 results were known; it changes no decision. Files: `results/2026-12-31-lora-r2-val-base-tm/` and the `*-bertscore` folders.
+
+| System on 2,000 `val` sentences | Without a usable example | chrF++ | BLEU | METEOR | BERTScore |
+|---|---|---|---|---|---|
+| Untuned, no example | | 55.03 | 21.83 | 36.55 | 88.46 |
+| Untuned, retrieved example | Untuned model | 29.09 | 1.39 | 18.07 | 70.42 |
+| Trained, no example | | 57.36 | 24.42 | 40.09 | 89.28 |
+| Trained, retrieved example (`policy_always`) | Trained model | 55.58 | 22.87 | 38.88 | 88.80 |
+
+| Effect of the example, chrF++ | All 2,000 | Example from 0.65 (352) | Example from 0.75 (142) |
+|---|---|---|---|
+| Untuned model | −25.94 [−26.92, −24.97] | −29.01 [−31.16, −26.87] | −24.20 [−27.65, −21.07] |
+| Trained model | −1.78 [−2.15, −1.42] | −1.93 [−3.01, −0.86] | −0.12 [−1.41, +1.16] |
+
+- **Cause:** the untuned model treats the whole input as text to translate. In 1,382 of the 1,674 sentences with an example, its output is closer to the example's Kannada than to the reference (untuned without an example: 42; trained with one: 40). The median output is 2.3 times as long as the reference. In the samples read, it translates the example and then the sentence, or only the example, sometimes followed by a long row of dots.
+- **Reading:** the training taught the model to handle this input. It does not show that a TM cannot help an untuned model in some other way, and beating this system says nothing about the value of the TM.
+- **Check:** the same 1,674 sentences use an example as in `retrieved`. Of the other 326, 324 are identical to the untuned output; two differ, probably because of other batches.
+- `policy_always` scores 55.58 and `retrieved` 55.14 with the same examples: the `retrieved` file still uses the untuned model where no example is usable.

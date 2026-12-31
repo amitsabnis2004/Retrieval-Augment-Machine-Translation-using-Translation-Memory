@@ -1,4 +1,4 @@
-"""Translate a split with one of the four SPEC-005 systems, as a SPEC-004 predictions file.
+"""Translate a split with one of the SPEC-005 systems, as a SPEC-004 predictions file.
 
     python -m src.models.predict --run <run> --split val --system retrieved
 
@@ -17,7 +17,10 @@ from src.data.text import normalize
 from src.models.translation import BATCH_SIZE, TranslationService
 
 SPLITS = ("val", "gate_train", "gate_dev")  # never test
-SYSTEMS = ("untuned", "adapter_none", "retrieved", "random")
+SYSTEMS = ("untuned", "adapter_none", "retrieved", "random", "untuned_retrieved")
+# The same offers as "retrieved", with the adapter off; its fallback is the untuned model.
+UNTUNED = ("untuned", "untuned_retrieved")
+WITH_MATCHES = ("retrieved", "untuned_retrieved")
 SAVE_EVERY = 200
 SEED = 42
 EXAMPLES_DIR = Path("data/processed/examples")
@@ -120,10 +123,11 @@ def predict(run: str, split: str, system: str, examples_dir: Path = EXAMPLES_DIR
 
     adapter = None if system == "untuned" else Path(runs_dir) / run / "adapter"
     header = {"run": run, "split": split, "system": system, "batch_size": batch_size,
-              "device": device, "fallback": "trained", "input_sha256": hashlib.sha256(data).hexdigest(),
+              "device": device, "fallback": "untuned" if system == "untuned_retrieved" else "trained",
+              "input_sha256": hashlib.sha256(data).hexdigest(),
               "adapter_sha256": None if adapter is None else _adapter_hash(adapter)}
 
-    if system == "retrieved":
+    if system in WITH_MATCHES:
         offered = [r["matches"][:1] for r in rows]
     elif system == "random":
         offered = random_offers(rows)
@@ -159,7 +163,7 @@ def predict(run: str, split: str, system: str, examples_dir: Path = EXAMPLES_DIR
         texts = [rows[i]["source_text"] for i in chunk]
         matches = [offered[i] for i in chunk]
         outputs = service.translate_batch(texts, matches, batch_size=batch_size,
-                                          untuned=system == "untuned")
+                                          untuned=system in UNTUNED)
         for i, output in zip(chunk, outputs, strict=True):
             row = rows[i]
             done[i] = {
@@ -167,7 +171,7 @@ def predict(run: str, split: str, system: str, examples_dir: Path = EXAMPLES_DIR
                 "source_text": row["source_text"],
                 "reference": row["target_text"],
                 "output": output,
-                "matches": row["matches"] if system == "retrieved" else offered[i],
+                "matches": row["matches"] if system in WITH_MATCHES else offered[i],
                 "accepted": bool(offered[i]) and bool(service.fitting(row["source_text"], offered[i])),
             }
             pending.append(_line(done[i]))

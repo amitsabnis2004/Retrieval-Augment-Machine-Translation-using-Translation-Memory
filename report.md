@@ -56,6 +56,7 @@ Updated after every piece of progress. Newest log entry first. Spec status lives
 ## Log
 
 ### 2026-12-31
+- **Base model with the TM measured:** 29.09 chrF++ against 55.03 without it. The untuned model translates the example along with the sentence, so it cannot use examples in this form. The trained model loses only 1.78. The README now compares both models with and without the TM.
 - Documentation checked against the result files: all README numbers match. The README now has full steps to run the web page and to rebuild everything; outdated status lines in this file, `specs/README.md` and the SPEC-005 results are corrected.
 - **The prototype works end to end.** The web page translates with the real model, retriever and gate; 61 checked sentences match the evaluation files exactly. Start commands and demo sentences: `specs/active/008-api-web-ui/results.md`.
 - **SPEC-006: the first learned gate is trained and scored.** On 2,000 `val` sentences it scores 57.36: the same as never using an example (0.00 [−0.01, +0.01]) and better than always using one (+1.78 [+1.42, +2.15]). It uses an example in only 21 sentences. Before training, a perfect choice had 0.77 points of room on `gate_dev`, below the 1 point the stop rule asks for, so a large gain was not possible.

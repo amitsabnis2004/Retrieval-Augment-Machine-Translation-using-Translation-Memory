@@ -1,0 +1,44 @@
+{
+  "run_id": "2026-12-31-lora-r2-val-adapter_none-bertscore-4edac018",
+  "input": "data\\predictions\\2026-12-24-lora-r2\\val\\adapter_none.jsonl",
+  "input_sha256": "4edac018356693e961cf3bccf12ee90d8a34109ee11b06bffb720cfa35626826",
+  "config": {
+    "bertscore": true,
+    "device": "cuda"
+  },
+  "code_commit": "9743afe143f8817c50786674ee97c9e6f9f76ccc",
+  "code_dirty": true,
+  "versions": {
+    "python": "3.11.9",
+    "sacrebleu": "2.6.0",
+    "nltk": "3.10.4",
+    "numpy": "2.4.6",
+    "bert-score": "0.3.13"
+  },
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+  "meteor_note": "exact word matching on whitespace tokens (no Kannada stemmer or synonyms); mean of sentence scores",
+  "bertscore_model": "bert-base-multilingual-cased",
+  "match_share": 0.0,
+  "empty_outputs": 0,
+  "all": {
+    "n": 2000,
+    "chrfpp": 57.36378680891573,
+    "bleu": 24.42119639292044,
+    "meteor": 40.086127871386545,
+    "bertscore": 89.28069846332073
+  },
+  "matched": {
+    "n": 0,
+    "chrfpp": null,
+    "bleu": null,
+    "meteor": null,
+    "bertscore": null
+  },
+  "unmatched": {
+    "n": 2000,
+    "chrfpp": 57.36378680891573,
+    "bleu": 24.42119639292044,
+    "meteor": 40.086127871386545,
+    "bertscore": 89.28069846332073
+  }
+}

@@ -83,13 +83,14 @@ def test_no_matches_keeps_the_adapter_on():
     assert on and "###" not in sources[0]
 
 
-def test_untuned_turns_the_adapter_off_and_allows_no_matches():
+def test_untuned_turns_the_adapter_off_with_and_without_a_match():
     service = make_service()
     service.translate_batch(["One.", "Two."], [[], []], untuned=True)
     assert [on for on, _ in service.model.calls] == [False]
     assert service.model.on
-    with pytest.raises(ValueError):
-        service.translate_batch(["One."], [[match()]], untuned=True)
+    service.translate_batch(["One."], [[match()]], untuned=True)
+    on, [source] = service.model.calls[-1]
+    assert not on and "### " in source
 
 
 def test_a_used_example_turns_the_adapter_on():

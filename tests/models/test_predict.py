@@ -82,7 +82,7 @@ def run(dirs, system="retrieved", name="run-a", split="val", svc=None, **kwargs)
     return predict(name, split, system, service=svc or service(), **dirs, **options)
 
 
-@pytest.mark.parametrize("system", ["untuned", "adapter_none", "retrieved", "random"])
+@pytest.mark.parametrize("system", list(predict_module.SYSTEMS))
 def test_output_is_in_split_order_and_scoreable(dirs, system):
     svc = service()
     path = run(dirs, system, svc=svc)
@@ -109,6 +109,9 @@ def test_matches_and_accepted_per_system(dirs):
     for row, got in zip(source, out["retrieved"]):
         assert got["matches"] == row["matches"]
         assert got["accepted"] is bool(checker.fitting(row["source_text"], row["matches"][:1]))
+    kept = ("id", "matches", "accepted")
+    assert [[r[k] for k in kept] for r in out["untuned_retrieved"]] == \
+           [[r[k] for k in kept] for r in out["retrieved"]]
     accepted = {r["id"]: r["accepted"] for r in out["retrieved"]}
     assert accepted["r00"] and not accepted["r03"] and not accepted["r05"]
     for row, got in zip(source, out["random"]):
@@ -118,10 +121,21 @@ def test_matches_and_accepted_per_system(dirs):
 
 
 def test_the_adapter_is_on_only_where_it_should_be(dirs):
-    for system, expected in (("untuned", {False}), ("adapter_none", {True}), ("retrieved", {True})):
+    for system, expected in (("untuned", {False}), ("adapter_none", {True}), ("retrieved", {True}),
+                             ("untuned_retrieved", {False})):
         svc = service()
         run(dirs, system, svc=svc)
         assert {on for on, _ in svc.model.calls} == expected
+
+
+def test_the_untuned_model_gets_the_same_input_as_the_trained_one(dirs):
+    inputs = []
+    for system in ("retrieved", "untuned_retrieved"):
+        svc = service()
+        run(dirs, system, svc=svc)
+        inputs.append([batch for _, batch in svc.model.calls])
+    assert inputs[0] == inputs[1]
+    assert any("### " in s for batch in inputs[1] for s in batch)
 
 
 def test_random_offers_are_fixed_and_never_own():

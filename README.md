@@ -36,6 +36,22 @@ If no example is used, the fine-tuned model translates the sentence alone.
 
 All scores are chrF++ (higher is better) with 95% intervals. They are preliminary: the test sets are kept for Review 2.
 
+**Base model and our system, with and without the translation memory (TM)**, on the same 2,000 validation sentences ([SPEC-005](specs/active/005-context-lora/results.md)):
+
+| System | TM example | chrF++ | BLEU | METEOR | BERTScore |
+|---|---|---|---|---|---|
+| Base model (untuned IndicTrans2) | Never | 55.03 | 21.83 | 36.55 | 88.46 |
+| Base model | Always | 29.09 | 1.39 | 18.07 | 70.42 |
+| Fine-tuned model | Never | **57.36** | **24.42** | **40.09** | **89.28** |
+| Fine-tuned model | Always | 55.58 | 22.87 | 38.88 | 88.80 |
+| **Our system: fine-tuned model with the gate** | Gate decides (1% of sentences) | **57.36** | **24.42** | **40.09** | **89.28** |
+
+"Always" means whenever an example was found and fits, which is 84% of sentences. The others are translated by the same model without an example.
+
+- **Our system against the base model:** +2.34 chrF++ (+1.96 to +2.72). All of it comes from fine-tuning.
+- **The TM lowers the score of both models:** −25.94 (−26.92 to −24.97) for the base model and −1.78 (−2.15 to −1.42) for the fine-tuned one.
+- **Why the base model fails with an example:** it was never trained on this input format, so it translates the example as well as, or instead of, the sentence. This shows that fine-tuning is needed to use examples in this way. It is not a fair measure of our gain: the base model without the TM is.
+
 **Does the model use the example?** 600 held-out Samanantar sentences, each with a close example ([SPEC-001](specs/archive/001-context-injection-spike/results.md)):
 
 | Close example compared with | Difference | 95% interval | Reading |
@@ -55,7 +71,8 @@ So examples have an effect, but it is **not shown that they beat the untuned mod
 | Trained, random example | 52.47 | 55.60 | 22.63 | 37.58 |
 | Trained, retrieved example | 52.38 | 55.14 | 22.39 | 38.47 |
 
-- **Fine-tuning helps:** +2.34 chrF++ (+1.95 to +2.72) over the untuned model. BERTScore agrees: 88.46 for the untuned model, 89.28 for the full system with the gate.
+- **Fine-tuning helps:** +2.34 chrF++ (+1.95 to +2.72) over the untuned model.
+- **Why 55.14 here and 55.58 in the other tables:** both use the same examples and the same trained model. Here, sentences without a usable example were translated by the untuned model (the rule at the time); there, by the trained model, as the system does now. Use 55.58 to compare with the gate.
 - **Retrieved examples do not help so far.** For the 142 sentences with a close example (0.75 or higher), a retrieved example against a random one gives +0.99 (−0.33 to +2.34), which is not significant, and using no example does as well. With weaker examples the score drops.
 
 **Quality gate on the same 2,000 sentences** ([SPEC-006](specs/active/006-quality-gate/results.md)):
@@ -185,6 +202,7 @@ foreach ($system in "adapter_none", "retrieved") {
 python -m src.models.predict --run $run --split gate_dev --system untuned
 python -m src.models.predict --run $run --split val --system untuned
 python -m src.models.predict --run $run --split val --system random
+python -m src.models.predict --run $run --split val --system untuned_retrieved    # base model with the example
 
 # 4. Label, train and compare the gate
 python -m src.gate.labels --run $run

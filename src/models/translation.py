@@ -65,12 +65,11 @@ class TranslationService:
     def translate_batch(self, texts: list[str], matches: list[list[dict]],
                         batch_size: int = BATCH_SIZE, untuned: bool = False) -> list[str]:
         """Translations in the order of `texts`; empty text gives "". `untuned` switches the
-        adapter off for every sentence and allows no matches."""
+        adapter off for every sentence; with matches it is the base model given an example, which
+        only the evaluation asks for."""
         self.builder.clear()
         if len(texts) != len(matches):
             raise ValueError("texts and matches must have the same length")
-        if untuned and any(matches):
-            raise ValueError("the untuned model does not use examples")
         self._check_adapter(any(matches))
         used = [self.fitting(t, m) for t, m in zip(texts, matches)]
         adapter = [self.has_adapter and not untuned and not self.builder.has_placeholder(t)
