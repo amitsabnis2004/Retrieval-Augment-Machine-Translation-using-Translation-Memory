@@ -1,0 +1,73 @@
+{
+ "good_rows": 995,
+ "injected": {
+  "exact_dup": 20,
+  "near_dup": 20,
+  "wrong_script": 20,
+  "length_ratio": 20,
+  "empty": 5,
+  "flores_dev": 5,
+  "in22": 5,
+  "malformed": 3
+ },
+ "rows_after_malformed": [
+  {
+   "src": "tell me what the latest news is",
+   "tgt": "ಇತ್ತೀಚಿನ ಸುದ್ದಿ ಏನು ಎಂದು ಹೇಳಿ"
+  },
+  {
+   "src": "How much money is left in my Central Bank Of India account?",
+   "tgt": "ನನ್‌ ಸೆಂಟ್ರಲ್‌ ಬ್ಯಾಂಕ್‌ ಆಫ್‌ ಇಂಡಿಯಾ ಅಕೌಂಟಲ್ಲಿ ಎಷ್ಟ್‌ ದುಡ್ಡ್‌ ಉಳ್ದಿದೆ?"
+  },
+  {
+   "src": "did anybody email me today",
+   "tgt": "ಇಂದು ಯಾರಾದರೂ ನನಗೆ ಇಮೇಲ್ ಮಾಡಿದ್ದಾರೆ"
+  }
+ ],
+ "eval_sentences": {
+  "flores_dev": [
+   {
+    "en": "The pilot was identified as Squadron Leader Dilokrit Pattavee.",
+    "kn": "ಆ ಪೈಲಟ್‌ನನ್ನು ಸ್ಕ್ವಾಡ್ರನ್ ಲೀಡರ್ ದಿಲೋಕ್ರಿತ್ ಪಟ್ಟವೀ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ."
+   },
+   {
+    "en": "British newspaper The Guardian suggested Deutsche Bank controlled roughly a third of the 1200 shell companies used to accomplish this.",
+    "kn": "ಇದನ್ನು ಸಾಧಿಸಲು ಬಳಸುವ 1200 ಶೆಲ್ ಕಂಪನಿಗಳಲ್ಲಿ ಸುಮಾರು ಮೂರನೇ ಒಂದು ಭಾಗವನ್ನು ಡಚ್ ಬ್ಯಾಂಕ್ ನಿಯಂತ್ರಿಸುತ್ತಿದೆ ಎಂಬುದಾಗಿ ದಿ ಗಾರ್ಡಿಯನ್ ಎಂಬ ಬ್ರಿಟಿಷ್ ಪತ್ರಿಕೆ ಸೂಚಿಸಿದೆ."
+   },
+   {
+    "en": "The storm, situated about 645 miles (1040 km) west of the Cape Verde islands, is likely to dissipate before threatening any land areas, forecasters say.",
+    "kn": "ಈ ಚಂಡಮಾರುತವು ಕೇಪ್ ವರ್ಡೆ ದ್ವೀಪಗಳ ಪಶ್ಚಿಮಕ್ಕೆ ಸರಿಸುಮಾರು 645 ಮೈಲಿ (1040 ಕಿಮಿ) ದೂರದಲ್ಲಿದೆ ಮತ್ತು ಯಾವುದೇ  ಪ್ರದೇಶಗಳಿಗೆ ಹಾನಿ ಮಾಡುವ ಮುನ್ನ ಇದು ಅಲ್ಲೇ  ಶಮನವಾಗುವ ಸಾದ್ಯತೆಗಳಿವೆ ಎಂದು ಹವಾಮಾನ ಮುನ್ಸೂಚಕರು ತಿಳಿಸಿದ್ದಾರೆ."
+   },
+   {
+    "en": "Authorities said little officially beyond confirming today's arrest.",
+    "kn": "ಇಂದಿನ ಬಂಧನವನ್ನು ನಿರ್ದಿಷ್ಟಪಡಿಸು ವುದನ್ನು ಮೀರಿ ಅಧಿಕಾರಿಗಳು ಸ್ವಲ್ಪ ಅಧಿಕೃತವಾಗಿ ಹೇಳಿದರು."
+   },
+   {
+    "en": "Sir Richard Branson's Virgin Group had a bid for the bank rejected prior to the bank’s nationalisation.",
+    "kn": "ಈ ಬ್ಯಾಂಕ್‌ನ ರಾಷ್ಟ್ರಿಕರಣದ ಮೊದಲು ಅದಕ್ಕೆ ಸಲ್ಲಿಸಲಾಗಿದ್ದ ಸರ್ ರಿಚರ್ಡ್ ಬ್ರಾನ್ಸನ್‍ರ ವರ್ಜಿನ್ ಗ್ರೂಪ್‌ನ ಬಿಡ್ ತಿರಸೃತವಾಗಿತ್ತು."
+   }
+  ],
+  "in22": [
+   {
+    "en": "The village council met on Sunday to discuss the new water project.",
+    "kn": "ಹಳ್ಳಿ ಪಂಚಾಯಿತಿ ಭಾನುವಾರ ಹೊಸ ನೀರಿನ ಯೋಜನೆಯ ಬಗ್ಗೆ ಚರ್ಚಿಸಲು ಸಭೆ ಸೇರಿತು."
+   },
+   {
+    "en": "She keeps her grandmother's recipes in a small blue notebook.",
+    "kn": "ಅವಳು ತನ್ನ ಅಜ್ಜಿಯ ಪಾಕವಿಧಾನಗಳನ್ನು ಒಂದು ಚಿಕ್ಕ ನೀಲಿ ಪುಸ್ತಕದಲ್ಲಿ ಇಟ್ಟಿದ್ದಾಳೆ."
+   },
+   {
+    "en": "The train to Mysuru leaves from platform four at noon.",
+    "kn": "ಮೈಸೂರಿಗೆ ಹೋಗುವ ರೈಲು ಮಧ್ಯಾಹ್ನ ನಾಲ್ಕನೇ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ನಿಂದ ಹೊರಡುತ್ತದೆ."
+   },
+   {
+    "en": "Please bring your identity card to the registration desk.",
+    "kn": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಗುರುತಿನ ಚೀಟಿಯನ್ನು ನೋಂದಣಿ ಕೌಂಟರ್‌ಗೆ ತನ್ನಿ."
+   },
+   {
+    "en": "Our neighbour planted mango trees along the old road last monsoon.",
+    "kn": "ನಮ್ಮ ನೆರೆಹೊರೆಯವರು ಕಳೆದ ಮಳೆಗಾಲದಲ್ಲಿ ಹಳೆಯ ರಸ್ತೆಯ ಉದ್ದಕ್ಕೂ ಮಾವಿನ ಮರಗಳನ್ನು ನೆಟ್ಟರು."
+   }
+  ]
+ }
+}

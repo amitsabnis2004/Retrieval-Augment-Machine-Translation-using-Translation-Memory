@@ -1,10 +1,22 @@
+# Python 3.11
+# Install PyTorch FIRST, from the CUDA index (plain pip gives a CPU-only build on Windows):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+#   pip install -r requirements.txt
+# Never add --upgrade to the second line: it swaps the CUDA torch for the CPU build.
+
 # Core Deep Learning & NLP
 torch
-transformers
+transformers==4.49.0      # newer releases break IndicTrans2's custom model code (use_cache)
 sentence-transformers
 datasets
 pandas
 pyarrow
+sentencepiece
+peft<1.0                  # 1.0 drops support for transformers 4.49 (pinned above)
+accelerate
+./third_party/indictranstoolkit; sys_platform == "win32"   # pure-Python copy
+IndicTransToolkit; sys_platform != "win32"
+scikit-learn
 
 # Retrieval & Vector Database
 faiss-cpu
@@ -13,11 +25,15 @@ rank-bm25
 # Evaluation
 sacrebleu
 evaluate
+bert-score
+nltk                      # METEOR
 
-# Jupyter & Interactive Prototyping
+# Testing & Prototyping
+pytest
+httpx                     # API tests (fastapi TestClient)
 ipykernel
 
-# API & Web Interface
+# API & Web Interface (Next.js frontend is installed separately)
 fastapi
 uvicorn
 streamlit

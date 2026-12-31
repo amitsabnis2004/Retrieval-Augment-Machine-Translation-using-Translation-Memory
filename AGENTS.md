@@ -208,3 +208,29 @@ Capstone/
 * **Reproducibility:** Fix random seeds across PyTorch and NumPy (`seed=42`).
 * **Path Conventions:** Use forward slashes or `os.path.join` / `pathlib.Path` to maintain cross-platform compatibility.
 * **Documentation:** Preserve all comments, math formulations, and docstrings in code modules. Keep benchmark results logged in structured JSON/CSV format.
+
+---
+
+## 9. Spec-Driven Development
+
+Every feature, module and experiment starts as a spec in `specs/active/NNN-slug/spec.md` (index: `specs/README.md`), approved before code is written. The process and template are in [.claude/skills/ramt-spec/SKILL.md](.claude/skills/ramt-spec/SKILL.md).
+
+The diagrams in `diagrams/code/` are the current design; where sections 4 and 8 of this file differ (metrics, retrieval stages, frontend), follow the diagrams. Companion skills in `.claude/skills/`: `ramt-implement`, `ramt-data`, `ramt-train`, `ramt-evaluate`.
+
+---
+
+## 10. Agent Orchestration (Claude Code)
+
+The main session (Opus) plans, splits work, delegates and checks the results. The team has asked for this delegation, so no further permission is needed to spawn these agents:
+
+| Agent | Model | Give it |
+| :--- | :--- | :--- |
+| `ramt-runner` | Haiku | Fully specified mechanical tasks: run, search, report |
+| `ramt-worker` | Sonnet | One well-defined implementation task from an approved plan |
+| `ramt-solver` | Opus | Anything that came back `ESCALATE:`, or a known hard problem |
+
+* Do small tasks directly: starting an agent costs more than a quick edit.
+* Give each agent the spec path, the exact task and how to check it. It starts without this conversation.
+* Run agents in parallel only when they touch different files. Only one GPU job at a time (8 GB).
+* Check a worker's result before accepting it. After `ramt-solver` finishes, resume the plan where it stopped.
+* Spec approval and commits stay with the user.

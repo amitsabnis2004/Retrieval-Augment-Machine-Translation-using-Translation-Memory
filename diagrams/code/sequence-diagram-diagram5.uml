@@ -3,7 +3,7 @@ title RAMT - Translation Request Sequence
 autonumber
 
 actor User
-participant "Streamlit UI" as UI
+participant "Next.js Frontend" as UI
 participant "FastAPI RAMT API" as API
 participant "Text Normalizer" as Norm
 participant "LaBSE Encoder" as LaBSE

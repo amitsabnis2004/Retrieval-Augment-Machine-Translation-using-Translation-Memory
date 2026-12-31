@@ -1,0 +1,22 @@
+
+@startuml
+start
+:Enter English Sentence;
+:Next.js Frontend;
+:FastAPI Backend;
+:Preprocess Text;
+:Generate LaBSE Embedding;
+:Search FAISS Index;
+:Retrieve Translation Memory Pairs;
+
+if (Relevant Match Found?) then (Yes)
+  :Build Translation Context;
+else (No)
+  :Use Baseline Translation;
+endif
+
+:Translate using IndicTrans2;
+:Post-process Kannada Text;
+:Display Kannada Output;
+stop
+@enduml
