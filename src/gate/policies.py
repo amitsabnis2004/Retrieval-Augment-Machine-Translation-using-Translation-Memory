@@ -26,11 +26,11 @@ def _passes(row: dict, threshold: float) -> bool:
     return row["accepted"] and row["matches"][0]["dense_score"] >= threshold
 
 
-def dense_threshold(untuned: list[dict], retrieved: list[dict]) -> float:
+def dense_threshold(fallback: list[dict], retrieved: list[dict]) -> float:
     """The threshold with the highest corpus chrF++; on a tie the higher one."""
     references = [r["reference"] for r in retrieved]
     stats_with = chrf_stats([r["output"] for r in retrieved], references)
-    stats_without = chrf_stats([r["output"] for r in untuned], references)
+    stats_without = chrf_stats([r["output"] for r in fallback], references)
 
     def score(threshold: float) -> float:
         use = np.array([_passes(r, threshold) for r in retrieved])
@@ -61,12 +61,12 @@ def build(run: str, split: str, predictions_dir: Path = PREDICTIONS_DIR,
     if not isinstance(gate, QualityGate):
         raise FileNotFoundError(f"no gate in {gate_folder}; run python -m src.gate.train --run {run}")
 
-    names = ("untuned", "retrieved")
+    names = ("adapter_none", "retrieved")
     dev = read_split(Path(predictions_dir) / run / "gate_dev", names)
-    threshold = dense_threshold(dev["untuned"], dev["retrieved"])
+    threshold = dense_threshold(dev["adapter_none"], dev["retrieved"])
     data = read_split(folder, names)
-    untuned, retrieved = data["untuned"], data["retrieved"]
-    without, with_ = sentence_scores(untuned), sentence_scores(retrieved)
+    fallback, retrieved = data["adapter_none"], data["retrieved"]
+    without, with_ = sentence_scores(fallback), sentence_scores(retrieved)
 
     # Which rows take the example. A row whose example was not used never does.
     use = {
@@ -83,7 +83,7 @@ def build(run: str, split: str, predictions_dir: Path = PREDICTIONS_DIR,
         rows = [{"id": r["id"], "source_text": r["source_text"], "reference": r["reference"],
                  "output": (r if take else base)["output"], "matches": r["matches"],
                  "accepted": take}
-                for r, base, take in zip(retrieved, untuned, use[name])]
+                for r, base, take in zip(retrieved, fallback, use[name])]
         with path.open("x", encoding="utf-8", newline="\n") as f:
             for row in rows:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -92,7 +92,7 @@ def build(run: str, split: str, predictions_dir: Path = PREDICTIONS_DIR,
             "file": str(path),
             "chrfpp": corpus_from_stats(chrf_stats([r["output"] for r in rows], references)),
             "example_share": sum(use[name]) / len(rows),
-            "worse_than_untuned_share": sum(
+            "worse_than_fallback_share": sum(
                 take and a < b for take, a, b in zip(use[name], with_, without)) / len(rows),
         }
     result = {"run": run, "split": split, "rows": len(retrieved), "dense_threshold": threshold,

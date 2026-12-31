@@ -59,7 +59,7 @@ def test_grid_is_complete_and_its_scores_are_the_corpus_scores(dirs):
     gate = load_gate(dirs["runs_dir"] / "run-a" / "gate", "run-a")
     folder = dirs["predictions_dir"] / "run-a" / "gate_dev"
     outputs = []
-    for base, with_ in zip(read(folder / "untuned.jsonl"), read(folder / "retrieved.jsonl")):
+    for base, with_ in zip(read(folder / "adapter_none.jsonl"), read(folder / "retrieved.jsonl")):
         use = with_["accepted"] and gate.decide(with_["source_text"], with_["matches"]).use_context
         outputs.append((with_ if use else base)["output"])
     assert metrics.chrfpp(outputs, [REF] * len(outputs)) == best
@@ -81,7 +81,7 @@ def test_tie_rule(winner, loser):
 
 
 def test_choice_uses_gate_train_and_gate_dev_only(dirs):
-    write(dirs["predictions_dir"] / "run-a" / "val", "untuned", [{"broken": True}])
+    write(dirs["predictions_dir"] / "run-a" / "val", "adapter_none", [{"broken": True}])
     (dirs["labels_dir"] / "run-a" / "val.jsonl").write_text("broken", encoding="utf-8")
     train.train("run-a", **dirs)
 
@@ -125,10 +125,10 @@ def test_all_margins_one_class_stops(dirs):
 def test_says_when_the_gate_always_or_never_uses_the_example(dirs, helps, expected):
     folder = dirs["predictions_dir"] / "run-a" / "gate_dev"
     ids = [f"d{i}" for i in range(20)]
-    write(folder, "untuned", [pred(i, BAD if helps else REF) for i in ids])
+    write(folder, "adapter_none", [pred(i, BAD if helps else REF) for i in ids])
     write(folder, "retrieved",
           [pred(i, REF if helps else BAD, True, [match(0.99 if helps else 0.51)]) for i in ids])
-    write(folder, "adapter_none", [pred(i, BAD) for i in ids])
+    write(folder, "untuned", [pred(i, BAD) for i in ids])
     labels.build("run-a", dirs["predictions_dir"], dirs["labels_dir"])
     assert train.train("run-a", **dirs)["uses_example"] == expected
 

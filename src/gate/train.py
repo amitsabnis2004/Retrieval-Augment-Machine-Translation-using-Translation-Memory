@@ -60,8 +60,8 @@ def train(run: str, labels_dir: Path = LABELS_DIR, predictions_dir: Path = PREDI
 
     train_rows = [r for r in _labels(Path(labels_dir) / run / "gate_train.jsonl") if r["usable"]]
     dev_labels = _labels(Path(labels_dir) / run / "gate_dev.jsonl")
-    dev = read_split(Path(predictions_dir) / run / "gate_dev", ("untuned", "retrieved"))
-    retrieved, untuned = dev["retrieved"], dev["untuned"]
+    dev = read_split(Path(predictions_dir) / run / "gate_dev", ("adapter_none", "retrieved"))
+    retrieved, fallback = dev["retrieved"], dev["adapter_none"]
     if [(r["id"], r["usable"]) for r in dev_labels] != [(r["id"], r["accepted"]) for r in retrieved]:
         raise ValueError("gate_dev labels do not match the predictions; "
                          "run python -m src.gate.labels again")
@@ -70,7 +70,7 @@ def train(run: str, labels_dir: Path = LABELS_DIR, predictions_dir: Path = PREDI
 
     references = [r["reference"] for r in retrieved]
     stats_with = chrf_stats([r["output"] for r in retrieved], references)
-    stats_without = chrf_stats([r["output"] for r in untuned], references)
+    stats_without = chrf_stats([r["output"] for r in fallback], references)
     usable = [i for i, r in enumerate(retrieved) if r["accepted"]]
     x = np.array([r["features"] for r in train_rows], dtype=float)
 

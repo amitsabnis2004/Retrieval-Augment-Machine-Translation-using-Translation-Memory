@@ -19,7 +19,7 @@ A similar example is not always a useful one. A fixed cutoff such as 0.75 cannot
 Full review: [literature.md](literature.md) (2026-12-24, limited web search). Closest work: [He et al. 2010](https://aclanthology.org/P10-1064.pdf) train a classifier that picks a translation-memory hit or machine translation per sentence; [Li et al. 2026](https://arxiv.org/html/2610.19528v1) learn when to retrieve for translation; [Tezcan et al. 2021](https://www.mdpi.com/2227-9709/8/1/7) use a fixed match-score threshold. The general idea is therefore not new. The difference: a small gate that decides, before translating, whether an IndicTrans2 model receives examples, for English to Kannada. No study of that setting was found. Do not claim "first".
 
 ## 4. Approach
-1. For each `gate_train` sentence, translate with context (adapter on) and with the untuned model (adapter off). The untuned model is the fallback whenever context is not used (decided 2026-12-24).
+1. For each `gate_train` sentence, translate with the retrieved example and without one, both with the trained model. The trained model without an example is the fallback whenever context is not used (SPEC-005, 2026-12-24).
 2. Label 1 if sentence chrF++ improves by more than margin δ, else 0.
 3. Train logistic regression and gradient boosting on the SPEC-003 signals of the top candidates.
 4. At inference, use context only if the predicted probability passes a threshold chosen on `gate_dev`.
@@ -67,3 +67,5 @@ No candidates means no context and no model call for the gate. A missing gate fi
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-24 | Approved | Amit A Sabnis |
+| 2026-12-31 | The fallback and the "without" side of the labels are the trained model without an example, not the untuned model: against the untuned model the gate would get credit for the fine-tuning | Amit A Sabnis |
+| 2026-12-31 | For Review 1 the gate is trained as a prototype even if the stop rule in section 7 (less than 1 chrF++ of room) is met. The room is reported first, and the result is compared with never using examples. The stop rule stays for Review 2 | Amit A Sabnis |

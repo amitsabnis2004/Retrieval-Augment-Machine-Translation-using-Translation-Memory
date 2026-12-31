@@ -2,8 +2,9 @@
 
     python -m src.gate.labels --run <run>
 
-A row whose example was not used (`accepted` false in the retrieved file) takes the untuned
-output under every policy and fallback, is not a training row, and counts in every corpus score.
+The fallback is the trained model without an example (the adapter_none predictions). A row whose
+example was not used (`accepted` false in the retrieved file) takes that output under every
+policy, is not a training row, and counts in every corpus score.
 """
 import argparse
 import json
@@ -16,8 +17,8 @@ from src.evaluation import metrics
 from src.evaluation.score import load_predictions
 from src.gate.features import features
 
-SPLITS = {"gate_train": ("untuned", "retrieved"),
-          "gate_dev": ("untuned", "retrieved", "adapter_none")}
+SPLITS = {"gate_train": ("adapter_none", "retrieved"),
+          "gate_dev": ("adapter_none", "retrieved", "untuned")}
 MARGINS = (0, 2, 5)  # sentence chrF++
 MIN_ROOM = 1.0  # corpus chrF++ on gate_dev
 MIN_CLASS_SHARE = 0.05
@@ -75,11 +76,11 @@ def headroom(with_rows: list[dict], without_rows: list[dict],
     """Corpus chrF++ of never, always and the perfect choice between two predictions.
 
     with_rows: the retrieved predictions. without_rows: the fallback. unusable_rows: the output
-    of a row whose example was not used, if that is not the fallback (the untuned predictions).
+    of a row whose example was not used, if that is not the fallback (the adapter_none predictions).
     """
     without_rows = _check_pair(with_rows, without_rows, "fallback")
     unusable = without_rows if unusable_rows is None else _check_pair(with_rows, unusable_rows,
-                                                                      "untuned")
+                                                                      "adapter_none")
     with_scores, without_scores = sentence_scores(with_rows), sentence_scores(without_rows)
     never, always, perfect = [], [], []
     counts = {"better": 0, "same": 0, "worse": 0}
@@ -98,8 +99,8 @@ def headroom(with_rows: list[dict], without_rows: list[dict],
             "room": scores["perfect"] - max(scores["never"], scores["always"]), **counts}
 
 
-def label_rows(untuned: list[dict], retrieved: list[dict]) -> list[dict]:
-    without = sentence_scores(untuned)
+def label_rows(fallback: list[dict], retrieved: list[dict]) -> list[dict]:
+    without = sentence_scores(fallback)
     out = []
     for row, base_score in zip(retrieved, without):
         usable = row["accepted"]
@@ -138,17 +139,17 @@ def build(run: str, predictions_dir: Path = PREDICTIONS_DIR, out_dir: Path = LAB
     # Read and check everything before writing anything.
     data = {split: read_split(Path(predictions_dir) / run / split, names)
             for split, names in SPLITS.items()}
-    rows = {split: label_rows(d["untuned"], d["retrieved"]) for split, d in data.items()}
+    rows = {split: label_rows(d["adapter_none"], d["retrieved"]) for split, d in data.items()}
     dev = data["gate_dev"]
-    room = {"untuned": headroom(dev["retrieved"], dev["untuned"]),
-            "adapter_none": headroom(dev["retrieved"], dev["adapter_none"], dev["untuned"])}
+    room = {"adapter_none": headroom(dev["retrieved"], dev["adapter_none"]),
+            "untuned": headroom(dev["retrieved"], dev["untuned"], dev["adapter_none"])}
     splits = {}
     for split, labelled in rows.items():
         usable = sum(r["usable"] for r in labelled)
         splits[split] = {"rows": len(labelled), "usable": usable,
                          "usable_share": usable / len(labelled), "labels": _balance(labelled)}
     stop = {
-        "room_under_1": room["untuned"]["room"] < MIN_ROOM,
+        "room_under_1": room["adapter_none"]["room"] < MIN_ROOM,
         "one_class_at_every_margin": all(_one_class(c)
                                          for c in splits["gate_train"]["labels"].values()),
     }

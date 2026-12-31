@@ -18,7 +18,7 @@
 - One example per sentence in Review 1, so the gate answers yes or no. Adaptive top-k is Review 2, because three examples fit in only 46% of cases.
 - A sentence with no candidate, or whose example does not fit, uses the untuned output under **every** policy, is not a training row, and still counts in all scores.
 - Fixed before any score is seen:
-  - margins δ tried: 0, 2, 5 (sentence chrF++); label 1 if `with − untuned > δ`;
+  - margins δ tried: 0, 2, 5 (sentence chrF++); label 1 if `with − fallback > δ` (fallback: trained model without an example, changed 2026-12-31);
   - models tried: `StandardScaler` + `LogisticRegression(C=1.0, max_iter=1000)`; `GradientBoostingClassifier(n_estimators=100, max_depth=2, random_state=42)`;
   - probability thresholds 0.05 to 0.95, step 0.05; dense-score thresholds 0.50 to 0.95, step 0.01;
   - rules policy: `dense_score` >= 0.75 and `number_match` = 1 and `name_match` = 1;
@@ -62,7 +62,7 @@
 
 **Files:** create `src/gate/labels.py`, `tests/gate/test_labels.py`.
 
-**Consumes:** SPEC-005 predictions for `gate_train` (`untuned`, `retrieved`) and `gate_dev` (`untuned`, `retrieved`, `adapter_none`).
+**Consumes:** SPEC-005 predictions for `gate_train` (`adapter_none`, `retrieved`) and `gate_dev` (`adapter_none`, `retrieved`, `untuned`).
 
 **Produces:**
 - `python -m src.gate.labels --run <run>` writes `data/gate/<run>/<split>.jsonl`: `id, features, chrf_with, chrf_without, usable` (the spec's `label` is derived from the two scores and δ). `usable` is `accepted` in the `retrieved` file; `features` is null for a row without matches. `chrf_*` are sentence chrF++ from SPEC-004's `sentence_chrfpp`. Add `data/gate/` to `.gitignore`.
@@ -70,7 +70,7 @@
 
 - [ ] Tests: mismatched IDs raise; an unusable row takes the untuned output everywhere; `headroom` on a small hand-made case.
 - [ ] Record in `results.md`: usable share; label balance for each δ on both splits; headroom on `gate_dev` with the untuned fallback, and also with `adapter_none` as fallback. The second shows how much of the room comes from the examples and not from choosing between two models.
-- [ ] Stop rule from the spec: the perfect choice beats the best fixed policy by less than 1 chrF++ on `gate_dev`. Then stop and bring the numbers to Amit. Also stop if either class is under 5% of usable `gate_train` rows for every δ.
+- [ ] Stop rule from the spec: the perfect choice beats the best fixed policy by less than 1 chrF++ on `gate_dev`. Then stop and bring the numbers to Amit (2026-12-31: Amit approved training the Review 1 prototype anyway). Also stop if either class is under 5% of usable `gate_train` rows for every δ.
 
 ### Task 3: Train, choose and compare
 

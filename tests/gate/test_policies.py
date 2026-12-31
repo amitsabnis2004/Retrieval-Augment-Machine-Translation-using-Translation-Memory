@@ -34,7 +34,7 @@ def files(dirs, split="val"):
 
 def source(dirs, split="val"):
     folder = dirs["predictions_dir"] / "run-a" / split
-    return (load_predictions(folder / "untuned.jsonl"),
+    return (load_predictions(folder / "adapter_none.jsonl"),
             load_predictions(folder / "retrieved.jsonl"))
 
 
@@ -44,7 +44,7 @@ def test_fixed_settings():
 
 def test_each_policy_picks_the_right_output(dirs):
     result = policies.build("run-a", "val", **dirs)
-    untuned, retrieved = source(dirs)
+    adapter_none, retrieved = source(dirs)
     gate = load_gate(dirs["runs_dir"] / "run-a" / "gate", "run-a")
     threshold = result["dense_threshold"]
 
@@ -63,7 +63,7 @@ def test_each_policy_picks_the_right_output(dirs):
 
     out = files(dirs)
     for name, rows in out.items():
-        for base, with_, got in zip(untuned, retrieved, rows, strict=True):
+        for base, with_, got in zip(adapter_none, retrieved, rows, strict=True):
             use = expected(name, base, with_)
             assert got["accepted"] is use, (name, got["id"])
             assert got["output"] == (with_ if use else base)["output"]
@@ -77,16 +77,16 @@ def test_each_policy_picks_the_right_output(dirs):
         return sum(metrics.sentence_chrfpp(r["output"], r["reference"]) for r in rows) / len(rows)
 
     assert all(mean(out["perfect"]) >= mean(rows) for rows in out.values())
-    assert result["policies"]["never"]["worse_than_untuned_share"] == 0
-    assert result["policies"]["perfect"]["worse_than_untuned_share"] == 0
-    assert result["policies"]["always"]["worse_than_untuned_share"] > 0
+    assert result["policies"]["never"]["worse_than_fallback_share"] == 0
+    assert result["policies"]["perfect"]["worse_than_fallback_share"] == 0
+    assert result["policies"]["always"]["worse_than_fallback_share"] > 0
 
 
 def test_rules_need_numbers_and_names(tmp_path, dirs):
     folder = dirs["predictions_dir"] / "run-a" / "val"
     matches = [match(0.9), match(0.9, number=0.5), match(0.9, name=0.0), match(0.74), match(0.75)]
     ids = [f"r{i}" for i in range(len(matches))]
-    write(folder, "untuned", [pred(i, BAD) for i in ids])
+    write(folder, "adapter_none", [pred(i, BAD) for i in ids])
     write(folder, "retrieved", [pred(i, REF, True, [m]) for i, m in zip(ids, matches)])
     policies.build("run-a", "val", **dirs)
     assert [r["accepted"] for r in files(dirs)["rules"]] == [True, False, False, False, True]
@@ -94,7 +94,7 @@ def test_rules_need_numbers_and_names(tmp_path, dirs):
 
 def test_perfect_takes_the_example_only_when_strictly_better(dirs):
     folder = dirs["predictions_dir"] / "run-a" / "val"
-    write(folder, "untuned", [pred("a", REF), pred("b", BAD)])
+    write(folder, "adapter_none", [pred("a", REF), pred("b", BAD)])
     write(folder, "retrieved",
           [pred("a", REF, True, [match(0.9)]), pred("b", REF, True, [match(0.9)])])
     policies.build("run-a", "val", **dirs)
@@ -114,7 +114,7 @@ def test_dense_threshold_is_chosen_on_gate_dev(dirs, tmp_path):
 
 def test_dense_tie_takes_the_higher_threshold(dirs):
     folder = dirs["predictions_dir"] / "run-a" / "gate_dev"
-    write(folder, "untuned", [pred("a", BAD)])
+    write(folder, "adapter_none", [pred("a", BAD)])
     write(folder, "retrieved", [pred("a", REF, True, [match(0.9)])])
     assert policies.build("run-a", "val", **dirs)["dense_threshold"] == 0.9
 
@@ -163,7 +163,8 @@ class HelpfulModel(FakeModel):
 
 class HelpfulTokenizer(FakeTokenizer):
     def batch_decode(self, out, **kwargs):
-        return [REF if on == ("good" in s.split("### ")[-1]) else BAD for on, s in out]
+        # The example helps the "good" sentences and hurts the others.
+        return [REF if ("### " in s) == ("good" in s.split("### ")[-1]) else BAD for _, s in out]
 
 
 def test_end_to_end_from_examples_to_comparison(tmp_path):
@@ -185,9 +186,9 @@ def test_end_to_end_from_examples_to_comparison(tmp_path):
                                  IndicProcessor(inference=True), IndicProcessor(inference=False))
     predictions = tmp_path / "predictions"
     for split in ("gate_train", "gate_dev", "val"):
-        systems = ["untuned", "retrieved"]
-        systems += {"gate_train": [], "gate_dev": ["adapter_none"],
-                    "val": ["adapter_none", "random"]}[split]
+        systems = ["adapter_none", "retrieved"]
+        systems += {"gate_train": [], "gate_dev": ["untuned"],
+                    "val": ["untuned", "random"]}[split]
         for system in systems:
             predict("run-a", split, system, tmp_path / "examples", predictions, tmp_path / "runs",
                     service=service)
@@ -200,10 +201,10 @@ def test_end_to_end_from_examples_to_comparison(tmp_path):
     assert scores["learned"] == scores["perfect"] > max(scores["always"], scores["never"])
 
     folder = predictions / "run-a" / "val"
-    for name in ("untuned", "adapter_none", "retrieved", "random", "policy_learned"):
+    for name in ("adapter_none", "untuned", "retrieved", "random", "policy_learned"):
         evaluation(["score", str(folder / f"{name}.jsonl"), "--name", name,
                     "--out", str(tmp_path / "results")])
-    for other in ("random", "untuned", "adapter_none"):
+    for other in ("random", "adapter_none", "untuned"):
         evaluation(["compare", str(folder / "retrieved.jsonl"), str(folder / f"{other}.jsonl"),
                     "--out", str(tmp_path / f"{other}.json")])
         assert (tmp_path / f"{other}.json").is_file()

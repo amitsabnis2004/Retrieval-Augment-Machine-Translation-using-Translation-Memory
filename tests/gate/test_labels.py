@@ -39,7 +39,7 @@ def write_split(folder, n=60, seed=0, noise=0.0, cut=0.75):
     Every 10th row has no match and every 13th an example that does not fit.
     """
     rng = random.Random(seed)
-    untuned, retrieved, none = [], [], []
+    adapter_none, retrieved, none = [], [], []
     for i in range(n):
         id = f"s{i:03d}"
         dense = round(rng.uniform(0.5, 1.0), 3)
@@ -49,12 +49,12 @@ def write_split(folder, n=60, seed=0, noise=0.0, cut=0.75):
         base = NEAR if good else REF
         base = BAD if good else base
         with_ = REF if good else BAD
-        untuned.append(pred(id, base))
+        adapter_none.append(pred(id, base))
         retrieved.append(pred(id, with_ if usable else base, usable, matches))
         none.append(pred(id, NEAR if usable else base))
-    write(folder, "untuned", untuned)
+    write(folder, "adapter_none", adapter_none)
     write(folder, "retrieved", retrieved)
-    write(folder, "adapter_none", none)
+    write(folder, "untuned", none)
 
 
 @pytest.fixture
@@ -68,15 +68,15 @@ def dirs(tmp_path):
 def small():
     """a: example better; b: worse; c: same; d: unusable, whose retrieved output must be ignored."""
     one, two = [match(0.9)], [match(0.8)]
-    untuned = [pred("a", BAD), pred("b", REF), pred("c", NEAR), pred("d", BAD)]
+    adapter_none = [pred("a", BAD), pred("b", REF), pred("c", NEAR), pred("d", BAD)]
     retrieved = [pred("a", REF, True, one), pred("b", BAD, True, two), pred("c", NEAR, True, one),
                  pred("d", REF, False, one)]
-    return untuned, retrieved
+    return adapter_none, retrieved
 
 
 def test_headroom_on_a_hand_made_case():
-    untuned, retrieved = small()
-    result = labels.headroom(retrieved, untuned)
+    adapter_none, retrieved = small()
+    result = labels.headroom(retrieved, adapter_none)
     refs = [REF] * 4
     never = metrics.chrfpp([BAD, REF, NEAR, BAD], refs)
     always = metrics.chrfpp([REF, BAD, NEAR, BAD], refs)
@@ -89,19 +89,19 @@ def test_headroom_on_a_hand_made_case():
     assert (result["n"], result["usable"]) == (4, 3)
 
 
-def test_headroom_with_another_fallback_keeps_unusable_rows_untuned():
-    untuned, retrieved = small()
-    none = [pred(r["id"], NEAR) for r in untuned]
-    result = labels.headroom(retrieved, none, untuned)
+def test_headroom_with_another_fallback_keeps_unusable_rows_adapter_none():
+    adapter_none, retrieved = small()
+    none = [pred(r["id"], NEAR) for r in adapter_none]
+    result = labels.headroom(retrieved, none, adapter_none)
     refs = [REF] * 4
     assert result["never"] == pytest.approx(metrics.chrfpp([NEAR, NEAR, NEAR, BAD], refs))
     assert result["always"] == pytest.approx(metrics.chrfpp([REF, BAD, NEAR, BAD], refs))
 
 
 def test_headroom_refuses_mismatched_ids():
-    untuned, retrieved = small()
+    adapter_none, retrieved = small()
     with pytest.raises(ValueError, match="ids"):
-        labels.headroom(retrieved, untuned[:-1])
+        labels.headroom(retrieved, adapter_none[:-1])
 
 
 def test_label_files(dirs):
@@ -109,10 +109,10 @@ def test_label_files(dirs):
     labels.build("run-a", **dirs)
     folder = dirs["predictions_dir"] / "run-a" / "gate_train"
     retrieved = read(folder / "retrieved.jsonl")
-    untuned = read(folder / "untuned.jsonl")
+    adapter_none = read(folder / "adapter_none.jsonl")
     rows = read(dirs["out_dir"] / "run-a" / "gate_train.jsonl")
     assert [r["id"] for r in rows] == [r["id"] for r in retrieved]
-    for row, pred_, base in zip(rows, retrieved, untuned):
+    for row, pred_, base in zip(rows, retrieved, adapter_none):
         assert set(row) == {"id", "features", "chrf_with", "chrf_without", "usable"}
         assert row["usable"] is pred_["accepted"]
         assert row["chrf_without"] == metrics.sentence_chrfpp(base["output"], REF)
@@ -130,7 +130,7 @@ def test_report_is_printed_and_saved(dirs, capsys):
                  "--out", str(dirs["out_dir"])])
     saved = json.loads((dirs["out_dir"] / "run-a" / "report.json").read_text(encoding="utf-8"))
     assert json.loads(capsys.readouterr().out) == saved
-    assert set(saved["headroom_gate_dev"]) == {"untuned", "adapter_none"}
+    assert set(saved["headroom_gate_dev"]) == {"adapter_none", "untuned"}
     for split, n in (("gate_train", 80), ("gate_dev", 60)):
         info = saved["splits"][split]
         assert info["rows"] == n
@@ -151,7 +151,7 @@ def test_stop_conditions(tmp_path, cut, room, one_class):
                               "stop": room or one_class}
 
 
-@pytest.mark.parametrize("split, name", [("gate_train", "untuned"), ("gate_dev", "adapter_none"),
+@pytest.mark.parametrize("split, name", [("gate_train", "adapter_none"), ("gate_dev", "untuned"),
                                          ("gate_dev", "retrieved")])
 @pytest.mark.parametrize("change", ["missing", "extra"])
 def test_mismatched_ids_raise_and_nothing_is_written(dirs, split, name, change):
@@ -166,9 +166,9 @@ def test_mismatched_ids_raise_and_nothing_is_written(dirs, split, name, change):
 
 def test_different_references_raise(dirs):
     folder = dirs["predictions_dir"] / "run-a" / "gate_dev"
-    rows = read(folder / "untuned.jsonl")
+    rows = read(folder / "adapter_none.jsonl")
     rows[0]["reference"] = BAD
-    write(folder, "untuned", rows)
+    write(folder, "adapter_none", rows)
     with pytest.raises(ValueError, match="reference"):
         labels.build("run-a", **dirs)
 
