@@ -14,7 +14,7 @@ Working towards **Review 1, a working prototype, about 2026-12-31**. Day-to-day 
 | Retrieval and reranking | Working on the real translation memory |
 | Translation model (LoRA) | Trained: clearly better than the untuned model, but examples do not help it |
 | Quality gate | First version trained. It skips almost every example: better than always using them, no better than never using them |
-| API and web page | Working with the real model, retrieval and gate |
+| API and web page | Working with the real model, retrieval and gate; runs on other computers with Docker ([setup.md](setup.md)) |
 | Evaluation | Scoring (chrF++, BLEU, METEOR, BERTScore) and significance tests ready |
 
 ## Idea
@@ -119,6 +119,7 @@ Details: [SPEC-002 results](specs/active/002-data-translation-memory/results.md)
 | [SPEC-005 results](specs/active/005-context-lora/results.md) | Translation model and training |
 | [SPEC-006 results](specs/active/006-quality-gate/results.md), [literature](specs/active/006-quality-gate/literature.md) | Quality gate and related work |
 | [SPEC-008 results](specs/active/008-api-web-ui/results.md) | API and web page |
+| [SPEC-009 results](specs/active/009-containerised-app/results.md) | Running the app with Docker |
 
 ## Plan
 
@@ -133,7 +134,7 @@ Specs, owners and the scope of each review are in [specs/README.md](specs/README
 
 ## Setup (Windows)
 
-Needs Python 3.11. An NVIDIA GPU is needed for training and for the web page with the real model.
+Needs Python 3.11. An NVIDIA GPU is needed for training. To run only the web page, use [setup.md](setup.md) instead.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -148,9 +149,14 @@ The [IndicTrans2 model](https://huggingface.co/ai4bharat/indictrans2-en-indic-di
 
 ## Run the web page
 
-It needs two things that are not in the repository: the built data (`data/tm_store/`) and a trained model (`runs/2026-12-24-lora-r2/`, with its `adapter/` folder and `gate/gate.joblib`). They are on the lead's laptop; to make your own, follow [Rebuild everything](#rebuild-everything). An NVIDIA GPU and Node.js 20.9 or newer are also needed.
+**On any computer, with Docker:** follow **[setup.md](setup.md)**. It needs no graphics card, Python, Node.js or Hugging Face account, only Docker and two model files that you get from the lead. In short:
 
-In a first PowerShell window, from the repository root:
+```powershell
+powershell -ExecutionPolicy Bypass -File setup.ps1 "<folder with the two zip files>"    # once; Linux and Mac: sh setup.sh <folder>
+docker compose up
+```
+
+**On the lead's laptop, with the NVIDIA GPU:** the built data (`data/tm_store/`) and the trained model (`runs/2026-12-24-lora-r2/`, with `adapter/` and `gate/gate.joblib`) are already there. They are not in the repository. In a first PowerShell window, from the repository root:
 
 ```powershell
 $env:RAMT_COMPONENTS = "real"; $env:RAMT_RUN = "2026-12-24-lora-r2"
@@ -166,7 +172,7 @@ npm run build      # first time, and after a change to the page
 npm start
 ```
 
-Open http://localhost:3000. http://localhost:8000/health must show `"models_loaded":true`. The first translation takes about 3 seconds, later short ones under 1 second. Stop each window with Ctrl + C.
+Open http://localhost:3000. http://localhost:8000/health must show `"models_loaded":true`. The first translation takes about 3 seconds. Later short ones take under 1 second on the GPU and 1 to 2 seconds in Docker. Stop with Ctrl + C.
 
 | Sentence to try | What happens |
 |---|---|
@@ -223,6 +229,7 @@ Tests: `python -m pytest tests spikes/001 -q -m "not slow"`
 |---|---|
 | `src/` | Data pipeline, retriever, translation model, gate, evaluation, API |
 | `frontend/` | Next.js web page |
+| `setup.md`, `setup.ps1`, `setup.sh`, `compose.yaml`, `docker/` | Running the app with Docker |
 | `tests/` | Automated tests |
 | `runs/` | Settings and loss logs of training runs (weights are not committed) |
 | `specs/` | Active and archived specs, plans and results |

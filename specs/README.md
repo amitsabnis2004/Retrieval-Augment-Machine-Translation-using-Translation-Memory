@@ -16,7 +16,7 @@ Novelty: a **learned quality gate** that decides, per sentence, whether retrieve
 | [006 Learned quality gate](active/006-quality-gate/spec.md) | in-progress | Amit | 003, 004, 005 | Use-or-skip decision and adaptive top-k |
 | [007 Correction feedback loop](active/007-feedback-loop/spec.md) | draft | Sujit | 002, 008 | Approved corrections enter the TM |
 | [008 API and web interface](active/008-api-web-ui/spec.md) | in-progress | Sujit | 003, 005 | FastAPI service and Next.js UI |
-| [009 Run the app with Docker](active/009-containerised-app/spec.md) | approved | Amit | 003, 005, 006, 008 | The real app on any computer, without a GPU |
+| [009 Run the app with Docker](active/009-containerised-app/spec.md) | in-progress | Amit | 003, 005, 006, 008 | The real app on any computer, without a GPU |
 
 ## Archive
 

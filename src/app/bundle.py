@@ -10,7 +10,6 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import sys
 import zipfile
 from datetime import date
@@ -135,9 +134,13 @@ def _unpack_zip(path: Path, target: Path) -> str | None:
                 goal.parent.mkdir(parents=True, exist_ok=True)
                 part = goal.with_name(goal.name + ".part")
                 try:
+                    # Checked while writing: reading 3 GB back is slow on a mounted folder.
+                    digest, size = hashlib.sha256(), 0
                     with z.open(name) as source, part.open("wb") as f:
-                        shutil.copyfileobj(source, f, CHUNK)
-                    if part.stat().st_size != entry["bytes"] or _sha256(part) != entry["sha256"]:
+                        while chunk := source.read(CHUNK):
+                            digest.update(chunk)
+                            size += f.write(chunk)
+                    if size != entry["bytes"] or digest.hexdigest() != entry["sha256"]:
                         raise BundleError(f"{path.name}: {name} is damaged; get the zip again")
                     os.replace(part, goal)
                 finally:

@@ -2,7 +2,7 @@
 id: SPEC-009
 title: Run the app on any computer with Docker
 type: component
-status: approved
+status: in-progress
 owner: Amit A Sabnis
 depends_on: [SPEC-003, SPEC-005, SPEC-006, SPEC-008]
 created: 2026-12-31
