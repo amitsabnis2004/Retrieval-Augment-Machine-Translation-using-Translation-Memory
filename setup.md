@@ -90,7 +90,7 @@ Switch on "Also translate without examples" and translate these:
 | Drinking warm water every morning is good for health. | "Examples skipped": a similar sentence is found but not used |
 | Please call 9845012345 before 12/01/2027. | "Examples skipped": the number and date stay correct |
 
-A sentence takes 1 to 3 seconds; the first one can take longer. Most sentences show "Examples skipped": the gate uses an example in only about 1% of them.
+A sentence takes about 1 second, a long one up to 3; the first one can take longer. Most sentences show "Examples skipped": the gate uses an example in only about 1% of them.
 
 ### 8. Stop it, and start it again
 

@@ -38,23 +38,24 @@
 - `unpack(source: Path, target: Path) -> list[str]` finds both zips, checks every file against `manifest.json` (size and SHA-256) and returns the run names. Raises `BundleError` with the file name.
 - CLI: `python -m src.app.bundle pack|unpack`.
 
-- [ ] Tests: round trip; each Review Focus line of this task; nothing outside the fixed list is packed; a missing zip is named.
+- [x] Tests: round trip; each Review Focus line of this task; nothing outside the fixed list is packed; a missing zip is named.
 
 ### Task 2: Device setting
 
 **Files:** modify `src/app/real.py`, `tests/app/test_real.py`.
 
-- [ ] `RAMT_DEVICE`: `cuda` by default, `cpu` allowed, anything else is an error. Test each.
+- [x] `RAMT_DEVICE`: `cuda` by default, `cpu` allowed, anything else is an error. Test each.
 
 ### Task 3: Images, Compose and setup
 
 **Files:** create `docker/api.Dockerfile`, `docker/web.Dockerfile`, `docker/requirements.txt` (exact versions), `compose.yaml`, `.dockerignore`, `.gitattributes`, `setup.ps1`, `setup.sh`; modify `.gitignore`, `frontend/next.config.mjs`.
 
-- [ ] API image: non-root user, no models; `HF_HUB_OFFLINE=1`; the remote model code is cached outside the read-only mount.
-- [ ] Web image: standalone output, only when built for Docker.
-- [ ] Health check answers once loading has finished; the page waits for it.
+- [x] API image: non-root user, no models; `HF_HUB_OFFLINE=1`; the remote model code is cached outside the read-only mount.
+- [x] Web image: standalone output, only when built for Docker.
+- [x] Health check answers once loading has finished; the page waits for it.
 
 ### Task 4: Checks and documentation
 
-- [ ] AC-1, 3, 4, 5, 6 and 7 with real output in `results.md`. AC-2 needs a teammate.
-- [ ] README: "Run with Docker" first, with sizes, steps and common problems. Update `report.md`, `specs/README.md` and `deployment-diagram-diagram8.uml`.
+- [x] AC-1, 3, 4, 5, 6 and 7 with real output in `results.md`.
+- [ ] AC-2: a teammate follows `setup.md` on another computer.
+- [x] README: "Run with Docker" first, with sizes, steps and common problems. Update `report.md`, `specs/README.md` and `deployment-diagram-diagram8.uml`.

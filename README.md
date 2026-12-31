@@ -172,7 +172,7 @@ npm run build      # first time, and after a change to the page
 npm start
 ```
 
-Open http://localhost:3000. http://localhost:8000/health must show `"models_loaded":true`. The first translation takes about 3 seconds. Later short ones take under 1 second on the GPU and 1 to 2 seconds in Docker. Stop with Ctrl + C.
+Open http://localhost:3000. http://localhost:8000/health must show `"models_loaded":true`. The first translation takes about 3 seconds. Later short ones take under 1 second on the GPU and about 1 second in Docker. Stop with Ctrl + C.
 
 | Sentence to try | What happens |
 |---|---|
